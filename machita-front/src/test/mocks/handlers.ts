@@ -11,6 +11,7 @@ import {
   mockEstadisticas,
   mockLogros,
   mockEstadoVidas,
+  mockHoy,
 } from "./data";
 
 // Tests usan variable de entorno o fallback
@@ -229,6 +230,32 @@ export const handlers = [
   }),
 
   // Progreso endpoints
+  http.get(`${API_BASE_URL}/progreso/hoy/`, () => HttpResponse.json(mockHoy)),
+
+  http.post(`${API_BASE_URL}/progreso/habitos/:id/marcar/`, async ({ params, request }) => {
+    const { hecho } = (await request.json()) as { hecho: boolean };
+    const habito = mockHoy.habitos.find((h) => h.id === params.id);
+    if (!habito) return HttpResponse.json({ error: "Habit not found." }, { status: 404 });
+    if (habito.tipo !== "manual") {
+      return HttpResponse.json({ error: "This habit completes itself when you finish lessons." }, { status: 400 });
+    }
+    return HttpResponse.json({
+      ...mockHoy,
+      habitos: mockHoy.habitos.map((h) => (h.id === params.id ? { ...h, hecho, hechoA: hecho ? new Date().toISOString() : null } : h)),
+    });
+  }),
+
+  http.put(`${API_BASE_URL}/progreso/habitos/`, async ({ request }) => {
+    const { habitos } = (await request.json()) as { habitos: { id?: string; titulo: string; detalle: string; tipo: "manual" | "lecciones"; meta: number }[] };
+    if (!habitos.length || habitos.some((h) => !h.titulo.trim())) {
+      return HttpResponse.json({ error: "Every habit needs a name." }, { status: 400 });
+    }
+    return HttpResponse.json({
+      ...mockHoy,
+      habitos: habitos.map((h, i) => ({ ...h, id: h.id ?? `nuevo-${i}`, hecho: false, hechoA: null })),
+    });
+  }),
+
   http.get(`${API_BASE_URL}/progreso/racha/`, ({ request }) => {
     const authHeader = request.headers.get("Authorization");
     if (!authHeader || !authHeader.startsWith("Bearer ")) {

@@ -41,7 +41,6 @@ export function NivelesAccordion({
   const [filtrosTema, setFiltrosTema] = useState<Record<number, Tema | "todos">>({});
   const sectionRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
-  // Exponer función para scroll desde fuera (será llamada por PyramidHero)
   useEffect(() => {
     // Guardar referencia global para smooth scroll
     (window as any).scrollToNivel = (nivelNumero: number) => {

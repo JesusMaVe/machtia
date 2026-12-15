@@ -1,3 +1,4 @@
+import type { Hoy } from "@/features/habitos/types";
 import type { User } from "@/features/auth/types";
 import type { Leccion } from "@/features/lecciones/types";
 import type { Nivel } from "@/features/niveles/types";
@@ -187,4 +188,24 @@ export const mockRegisterResponse = {
   token: {
     access_token: "mock-jwt-token-789012",
   },
+};
+
+// Mock Today (hábitos)
+export const mockHoy: Hoy = {
+  habitos: [
+    { id: "h1", titulo: "Learn 5 new words", detalle: "Flashcards or a lesson", tipo: "manual", meta: 0, hecho: true, hechoA: "2026-12-15T08:12:00Z" },
+    { id: "h2", titulo: "Finish 1 lesson", detalle: "Any lesson counts", tipo: "lecciones", meta: 1, hecho: false, hechoA: null },
+    { id: "h3", titulo: "Listen for 10 minutes", detalle: "Podcast, song or video", tipo: "manual", meta: 0, hecho: false, hechoA: null },
+  ],
+  racha: mockRacha,
+  semana: [
+    { fecha: "2026-12-09", estado: "hecho" },
+    { fecha: "2026-12-10", estado: "hecho" },
+    { fecha: "2026-12-11", estado: "congelado" },
+    { fecha: "2026-12-12", estado: "hecho" },
+    { fecha: "2026-12-13", estado: "perdido" },
+    { fecha: "2026-12-14", estado: "hecho" },
+    { fecha: "2026-12-15", estado: "hoy" },
+  ],
+  leccionesHoy: 0,
 };
