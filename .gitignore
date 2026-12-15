@@ -404,3 +404,4 @@ coverage/
 *.rar
 release/
 deploy/
+*.blend1

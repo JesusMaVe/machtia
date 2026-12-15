@@ -2,7 +2,7 @@
 
 ![Django](https://img.shields.io/badge/Django-4.2-green)
 ![MongoDB](https://img.shields.io/badge/MongoDB-7.0-green)
-![React Router](https://img.shields.io/badge/React_Router-v7-blue)
+![TanStack Start](https://img.shields.io/badge/TanStack_Start-v1-blue)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
@@ -20,8 +20,8 @@ nahualt/
 │   ├── doc/           # Documentación del backend
 │   └── docker-compose.yml
 │
-├── machita-front/     # Frontend - React Router v7 + TypeScript
-│   ├── app/           # Rutas de React Router
+├── machita-front/     # Frontend - TanStack Start + TypeScript + ui-sdk
+│   ├── src/routes/    # Rutas (file-based) de TanStack Router
 │   ├── src/           # Código fuente (features, components, shared)
 │   └── public/        # Assets estáticos
 │
@@ -40,7 +40,7 @@ nahualt/
 
 ### Frontend
 
-- **Framework:** React Router v7.9.2 (full-stack meta-framework con SSR)
+- **Framework:** TanStack Start (React 19, file-based routing, SSR)
 - **Lenguaje:** TypeScript 5.9 (strict mode)
 - **UI Library:** shadcn/ui + Radix UI + Tailwind CSS v4
 - **Forms:** react-hook-form + Zod validation
@@ -124,7 +124,7 @@ python manage.py runserver
 
 El backend estará disponible en `http://localhost:8000`
 
-### 3. Configurar Frontend (React Router + TypeScript)
+### 3. Configurar Frontend (TanStack Start + TypeScript)
 
 ```bash
 # En una nueva terminal, navegar al frontend

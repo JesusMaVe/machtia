@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   RocketIcon,
   LockClosedIcon,
@@ -13,6 +13,7 @@ import {
 import type { Nivel } from "@/features/niveles/types";
 import type { Leccion } from "@/features/lecciones/types";
 import { Progress } from "@/components/ui/progress";
+import type { Dificultad } from "@/shared/constants";
 
 interface ProgresoNivel {
   leccionesCompletadas: number;
@@ -77,14 +78,14 @@ export function PyramidHero({
     if (!progreso?.desbloqueado) return;
 
     // Mapear número de nivel a dificultad para el filtro
-    const dificultadMap: Record<number, string> = {
+    const dificultadMap: Record<number, Dificultad> = {
       1: "principiante",
       2: "intermedio",
       3: "avanzado",
     };
 
     // Redirigir a /lecciones con query param de dificultad
-    navigate(`/lecciones?dificultad=${dificultadMap[numero]}`);
+    navigate({ to: "/lecciones", search: { dificultad: dificultadMap[numero] } });
   };
 
   return (
@@ -226,7 +227,7 @@ export function PyramidHero({
                         size="lg"
                         disabled={vidasDisponibles === 0}
                       >
-                        <Link to={`/leccion/${proximaLeccion.id}`}>
+                        <Link to="/leccion/$leccionId" params={{ leccionId: String(proximaLeccion.id) }}>
                           <RocketIcon className="mr-2 h-5 w-5" />
                           Comenzar Lección
                         </Link>

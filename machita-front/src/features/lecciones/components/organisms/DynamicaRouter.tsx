@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeftIcon, CheckIcon, Cross2Icon } from "@radix-ui/react-icons";
 import { Coins } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "@tanstack/react-router";
 import {
   generarOpcionesMultiple,
   generarParesEmparejamiento,

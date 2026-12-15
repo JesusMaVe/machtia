@@ -121,6 +121,14 @@ export const mockRacha: Racha = {
   diasMaximos: 10,
   ultimaActividad: new Date().toISOString(),
   estado: "activa",
+  congeladores: 0,
+  caparazon: { actual: "classic", siguiente: "air", diasParaSiguiente: 2, progreso: 5 / 7, diasCrecimiento: 5 },
+  decoraciones: [
+    { id: "lantern", desdeDia: 3, desbloqueada: true },
+    { id: "crystal", desdeDia: 14, desbloqueada: false },
+    { id: "cottage", desdeDia: 30, desbloqueada: false },
+    { id: "arch", desdeDia: 75, desbloqueada: false },
+  ],
 };
 
 export const mockEstadisticas: Estadisticas = {
