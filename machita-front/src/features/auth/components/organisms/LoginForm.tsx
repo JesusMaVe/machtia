@@ -1,110 +1,79 @@
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "@tanstack/react-router";
 import { loginSchema, type LoginFormData } from "../../utils/validations";
 import { useAuth } from "../../context/AuthContext";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert } from "@/components/ui/alert";
-import { FormField } from "@/shared/components/molecules/FormField";
-import { LoadingButton } from "@/shared/components/atoms/LoadingButton";
-import { EnvelopeClosedIcon, LockClosedIcon, ExclamationTriangleIcon } from "@radix-ui/react-icons";
+import { PasswordField, TextField } from "../molecules/AuthFields";
+import { AuthForm, errorMessage } from "./AuthForm";
+import { APIError } from "@/lib/api";
 
-interface LoginFormProps {
-  onSuccess?: () => void;
-  showCard?: boolean;
-}
-
-
-export function LoginForm({ onSuccess, showCard = true }: LoginFormProps) {
+export function LoginForm() {
   const navigate = useNavigate();
   const { login } = useAuth();
-
   const {
-    register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: { email: "", password: "" },
   });
 
-
-  const onSubmit = async (data: LoginFormData) => {
+  const onSubmit = handleSubmit(async (data) => {
     try {
       await login(data);
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        navigate({ to: "/aprende" });
-      }
+      navigate({ to: "/aprende" });
     } catch (error) {
-      setError("root", {
-        message: error instanceof Error ? error.message : "Error al iniciar sesión",
-      });
+      const message =
+        error instanceof APIError && error.status === 401
+          ? "That email and password don't match."
+          : errorMessage(error, "We couldn't log you in. Try again.");
+      setError("root", { message });
     }
-  };
-
-  const formContent = (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col min-h-[340px]">
-      {errors.root && (
-        <Alert variant="destructive" className="mb-3">
-          <ExclamationTriangleIcon className="h-4 w-4" />
-          <div className="ml-2">{errors.root.message}</div>
-        </Alert>
-      )}
-
-      <div className="space-y-3 flex-1">
-        <FormField
-          id="email"
-          label="Email"
-          type="email"
-          placeholder="tu@email.com"
-          icon={<EnvelopeClosedIcon className="h-4 w-4" />}
-          error={errors.email?.message}
-          disabled={isSubmitting}
-          {...register("email")}
-        />
-
-        <FormField
-          id="password"
-          label="Contraseña"
-          type="password"
-          placeholder="••••••••"
-          icon={<LockClosedIcon className="h-4 w-4" />}
-          error={errors.password?.message}
-          disabled={isSubmitting}
-          {...register("password")}
-        />
-      </div>
-
-      <LoadingButton
-        type="submit"
-        className="w-full mt-6"
-        isLoading={isSubmitting}
-        loadingText="Iniciando sesión..."
-      >
-        Iniciar Sesión
-      </LoadingButton>
-    </form>
-  );
-
-  if (!showCard) {
-    return formContent;
-  }
+  });
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold text-center">Iniciar Sesión</CardTitle>
-        <CardDescription className="text-center">
-          Ingresa tu email y contraseña para acceder
-        </CardDescription>
-      </CardHeader>
-      <CardContent>{formContent}</CardContent>
-    </Card>
+    <AuthForm
+      onSubmit={onSubmit}
+      submitLabel="Log in"
+      submitting={isSubmitting}
+      error={errors.root?.message}
+      switchText="New to Shellingo?"
+      switchLabel="Meet your snail"
+      switchTo="/register"
+    >
+      <Controller
+        control={control}
+        name="email"
+        render={({ field }) => (
+          <TextField
+            label="Email"
+            type="email"
+            autoComplete="email"
+            name={field.name}
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={errors.email?.message}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="password"
+        render={({ field }) => (
+          <PasswordField
+            label="Password"
+            autoComplete="current-password"
+            name={field.name}
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={errors.password?.message}
+          />
+        )}
+      />
+    </AuthForm>
   );
 }

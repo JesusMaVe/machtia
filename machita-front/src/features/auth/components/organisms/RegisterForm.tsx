@@ -1,162 +1,126 @@
-import { useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate, Link } from "@tanstack/react-router";
-import { registerSchema, type RegisterFormData } from "../../utils/validations";
+import { useNavigate } from "@tanstack/react-router";
+import { PASSWORD_MIN, passwordCheck, registerSchema, type RegisterFormData } from "../../utils/validations";
 import { useAuth } from "../../context/AuthContext";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Alert } from "@/components/ui/alert";
-import { FormField } from "@/shared/components/molecules/FormField";
-import { LoadingButton } from "@/shared/components/atoms/LoadingButton";
-import { PasswordStrengthIndicator } from "../molecules/PasswordStrengthIndicator";
-import { PasswordRequirements } from "../molecules/PasswordRequirements";
-import {
-  EnvelopeClosedIcon,
-  LockClosedIcon,
-  PersonIcon,
-  ExclamationTriangleIcon,
-  CheckCircledIcon,
-} from "@radix-ui/react-icons";
+import { PasswordField, TextField } from "../molecules/AuthFields";
+import { AuthForm, errorMessage } from "./AuthForm";
+import { cn } from "@/lib/utils";
 
-interface RegisterFormProps {
-  onSuccess?: () => void;
-  showCard?: boolean;
-}
-
-
-export function RegisterForm({ onSuccess, showCard = true }: RegisterFormProps) {
+export function RegisterForm() {
   const navigate = useNavigate();
-  const { register: registerUser } = useAuth();
-
+  const { register } = useAuth();
   const {
-    register,
+    control,
     handleSubmit,
-    watch,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
-    defaultValues: {
-      email: "",
-      nombre: "",
-      password: "",
-      confirmPassword: "",
-    },
+    defaultValues: { nombre: "", email: "", password: "", confirmPassword: "" },
+  });
+  const password = useWatch({ control, name: "password" });
+
+  const onSubmit = handleSubmit(async ({ nombre, email, password }) => {
+    try {
+      await register({ nombre, email, password });
+      navigate({ to: "/aprende" });
+    } catch (error) {
+      setError("root", { message: errorMessage(error, "We couldn't create your account. Try again.") });
+    }
   });
 
-  const password = watch("password");
-
-  const onSubmit = async (data: RegisterFormData) => {
-    try {
-      await registerUser({ email: data.email, nombre: data.nombre, password: data.password });
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        navigate({ to: "/aprende" });
-      }
-    } catch (error) {
-      setError("root", {
-        message: error instanceof Error ? error.message : "Error al registrar usuario",
-      });
-    }
-  };
-
-  const formContent = (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
-      {errors.root && (
-        <Alert variant="destructive" className="mb-3">
-          <ExclamationTriangleIcon className="h-4 w-4" />
-          <div className="ml-2">{errors.root.message}</div>
-        </Alert>
-      )}
-
-      <FormField
-        id="nombre"
-        label="Nombre"
-        type="text"
-        placeholder="Tu nombre"
-        icon={<PersonIcon className="h-4 w-4" />}
-        error={errors.nombre?.message}
-        disabled={isSubmitting}
-        {...register("nombre")}
-      />
-
-      <FormField
-        id="email"
-        label="Email"
-        type="email"
-        placeholder="tu@email.com"
-        icon={<EnvelopeClosedIcon className="h-4 w-4" />}
-        error={errors.email?.message}
-        disabled={isSubmitting}
-        {...register("email")}
-      />
-
-      <div className="space-y-1.5">
-        <FormField
-          id="password"
-          label="Contraseña"
-          type="password"
-          placeholder="••••••••"
-          icon={<LockClosedIcon className="h-4 w-4" />}
-          error={errors.password?.message}
-          disabled={isSubmitting}
-          {...register("password")}
-        />
-        <PasswordStrengthIndicator password={password} />
-      </div>
-
-      <FormField
-        id="confirmPassword"
-        label="Confirmar Contraseña"
-        type="password"
-        placeholder="••••••••"
-        icon={<CheckCircledIcon className="h-4 w-4" />}
-        error={errors.confirmPassword?.message}
-        disabled={isSubmitting}
-        {...register("confirmPassword")}
-      />
-
-      <PasswordRequirements />
-
-      <LoadingButton
-        type="submit"
-        className="w-full"
-        isLoading={isSubmitting}
-        loadingText="Registrando..."
-      >
-        Crear Cuenta
-      </LoadingButton>
-    </form>
-  );
-
-  if (!showCard) {
-    return formContent;
-  }
-
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold text-center">Crear Cuenta</CardTitle>
-        <CardDescription className="text-center">
-          Completa los datos para registrarte
-        </CardDescription>
-      </CardHeader>
-      <CardContent>{formContent}</CardContent>
-      <CardFooter className="flex flex-col space-y-4">
-        <div className="text-sm text-muted-foreground text-center">
-          ¿Ya tienes una cuenta?{" "}
-          <Link to="/login" className="text-primary hover:underline font-medium">
-            Inicia sesión aquí
-          </Link>
-        </div>
-      </CardFooter>
-    </Card>
+    <AuthForm
+      onSubmit={onSubmit}
+      submitLabel="Create my snail"
+      submitting={isSubmitting}
+      error={errors.root?.message}
+      switchText="Already have a snail?"
+      switchLabel="Log in"
+      switchTo="/login"
+    >
+      <Controller
+        control={control}
+        name="nombre"
+        render={({ field }) => (
+          <TextField
+            label="Your name"
+            autoComplete="given-name"
+            name={field.name}
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={errors.nombre?.message}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="email"
+        render={({ field }) => (
+          <TextField
+            label="Email"
+            type="email"
+            autoComplete="email"
+            name={field.name}
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={errors.email?.message}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="password"
+        render={({ field }) => (
+          <PasswordField
+            label="Password"
+            autoComplete="new-password"
+            name={field.name}
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={errors.password?.message}
+            hint={<PasswordHint password={password} />}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="confirmPassword"
+        render={({ field }) => (
+          <PasswordField
+            label="Repeat password"
+            autoComplete="new-password"
+            name={field.name}
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={errors.confirmPassword?.message}
+          />
+        )}
+      />
+    </AuthForm>
+  );
+}
+
+function PasswordHint({ password }: { password: string }) {
+  const { length, longEnough, mixedEnough } = passwordCheck(password);
+  const filled = Math.min(3, Math.floor((Math.min(length, PASSWORD_MIN) / PASSWORD_MIN) * 2) + (longEnough && mixedEnough ? 1 : 0));
+  return (
+    <span className="flex items-center gap-2.5">
+      <span aria-hidden="true" className="flex w-30 gap-1">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className={cn("h-1.5 grow rounded-full", i < filled ? "bg-shell-ink" : "bg-shell-surface")} />
+        ))}
+      </span>
+      {longEnough
+        ? mixedEnough
+          ? "Strong enough"
+          : "Mix in 3 of: A–Z, a–z, 0–9, symbols"
+        : `${Math.min(length, PASSWORD_MIN)} of ${PASSWORD_MIN} characters`}
+    </span>
   );
 }

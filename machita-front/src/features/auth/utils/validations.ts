@@ -2,62 +2,48 @@ import { z } from "zod";
 
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
+// Mirrors validar_password_segura in machtia/apps/autenticacion/utils.py
+export const PASSWORD_MIN = 12;
+const PASSWORD_MAX = 128;
+const KINDS = [/[A-Z]/, /[a-z]/, /\d/, /[!@#$%^&*()_+\-=[\]{}|;:,.<>?]/];
+
+export function passwordCheck(password: string) {
+  const kinds = KINDS.filter((re) => re.test(password)).length;
+  return {
+    length: password.length,
+    longEnough: password.length >= PASSWORD_MIN,
+    mixedEnough: kinds >= 3,
+  };
+}
+
+const email = z
+  .string()
+  .trim()
+  .min(1, "Enter your email.")
+  .regex(emailRegex, "That doesn't look like an email.")
+  .toLowerCase();
+
 export const loginSchema = z.object({
-  email: z
-    .string()
-    .min(1, "El email es requerido")
-    .email("Email inválido")
-    .regex(emailRegex, "Formato de email inválido")
-    .toLowerCase(),
-  password: z.string().min(1, "La contraseña es requerida"),
+  email,
+  password: z.string().min(1, "Enter your password."),
 });
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 
 export const registerSchema = z
   .object({
-    email: z
-      .string()
-      .min(1, "El email es requerido")
-      .email("Email inválido")
-      .regex(emailRegex, "Formato de email inválido")
-      .toLowerCase(),
-    nombre: z
-      .string()
-      .min(1, "El nombre es requerido")
-      .max(100, "El nombre no puede tener más de 100 caracteres")
-      .trim(),
+    nombre: z.string().trim().min(1, "Tell us your name.").max(100, "Keep it under 100 characters."),
+    email,
     password: z
       .string()
-      .min(8, "La contraseña debe tener al menos 8 caracteres")
-      .regex(/[A-Z]/, "Debe contener al menos una letra mayúscula")
-      .regex(/[a-z]/, "Debe contener al menos una letra minúscula")
-      .regex(/\d/, "Debe contener al menos un número"),
-    confirmPassword: z.string().min(1, "Confirma tu contraseña"),
+      .min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters.`)
+      .max(PASSWORD_MAX, `Keep it under ${PASSWORD_MAX} characters.`)
+      .refine((p) => passwordCheck(p).mixedEnough, "Mix in 3 of: uppercase, lowercase, numbers, symbols."),
+    confirmPassword: z.string().min(1, "Repeat your password."),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Las contraseñas no coinciden",
+    message: "Passwords don't match yet.",
     path: ["confirmPassword"],
   });
 
 export type RegisterFormData = z.infer<typeof registerSchema>;
-
-export const getPasswordStrength = (
-  password: string
-): {
-  strength: "weak" | "medium" | "strong";
-  score: number;
-} => {
-  let score = 0;
-
-  if (password.length >= 8) score++;
-  if (password.length >= 12) score++;
-  if (/[A-Z]/.test(password)) score++;
-  if (/[a-z]/.test(password)) score++;
-  if (/\d/.test(password)) score++;
-  if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) score++;
-
-  if (score <= 2) return { strength: "weak", score };
-  if (score <= 4) return { strength: "medium", score };
-  return { strength: "strong", score };
-};

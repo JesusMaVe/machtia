@@ -1,131 +1,61 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
-test.describe("Authentication E2E", () => {
-  test.beforeEach(async ({ page }) => {
+const PASSWORD = "Caracol123!xyz";
+
+async function register(page: Page, email: string) {
+  await page.goto("/register");
+  await page.getByLabel("Your name", { exact: true }).fill("Ana");
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Repeat password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Create my snail" }).click();
+  await page.waitForURL("**/aprende");
+}
+
+async function logout(page: Page) {
+  await page.getByRole("button", { name: "Profile menu" }).click();
+  await page.getByRole("menuitem", { name: /cerrar sesión/i }).click();
+  await page.waitForURL("**/");
+}
+
+test.describe("Authentication", () => {
+  test("landing links to log in and register", async ({ page }) => {
     await page.goto("/");
+    await page.getByRole("link", { name: /iniciar sesión/i }).click();
+    await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+    await page.getByRole("link", { name: "Meet your snail" }).click();
+    await expect(page.getByRole("heading", { name: "Meet your snail" })).toBeVisible();
   });
 
-  test("should display landing page", async ({ page }) => {
-    await expect(page).toHaveTitle(/Machtia/i);
+  test("register, log out and log back in", async ({ page }) => {
+    const email = `e2e-${Date.now()}@example.test`;
+    await register(page, email);
+    await logout(page);
 
-    // Check for key elements on landing page
-    const heading = page.getByRole("heading", { level: 1 });
-    await expect(heading).toBeVisible();
+    await page.goto("/login");
+    await page.getByLabel("Email", { exact: true }).fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Log in" }).click();
+    await page.waitForURL("**/aprende");
+
+    await page.goto("/login");
+    await expect(page).toHaveURL(/\/aprende$/);
   });
 
-  test("should open login modal when clicking login button", async ({ page }) => {
-    // Look for a button that opens auth modal (adjust selector as needed)
-    const loginButton = page.getByRole("button", { name: /iniciar sesión|login/i });
-    await loginButton.click();
-
-    // Verify modal is open by checking for email input
-    const emailInput = page.getByLabel(/email/i);
-    await expect(emailInput).toBeVisible();
+  test("wrong credentials show an error", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email", { exact: true }).fill("nobody@example.test");
+    await page.getByLabel("Password", { exact: true }).fill("wrong-password");
+    await page.getByRole("button", { name: "Log in" }).click();
+    await expect(page.getByRole("alert")).toHaveText("That email and password don't match.");
+    await expect(page).toHaveURL(/\/login$/);
   });
 
-  test("should complete full login flow", async ({ page, context }) => {
-    // Open login modal
-    const loginButton = page.getByRole("button", { name: /iniciar sesión|login/i });
-    await loginButton.click();
-
-    // Fill in login form
-    await page.getByLabel(/email/i).fill("test@example.com");
-    await page.getByLabel(/contraseña|password/i).fill("password123");
-
-    // Submit form
-    const submitButton = page.getByRole("button", { name: /entrar|login/i });
-    await submitButton.click();
-
-    // Wait for redirect to authenticated page
-    await page.waitForURL("/aprende", { timeout: 5000 });
-
-    // Verify we're on the authenticated page
-    await expect(page).toHaveURL("/aprende");
-
-    // Check for authenticated UI elements
-    const userAvatar = page.getByRole("button", { name: /perfil|profile/i });
-    await expect(userAvatar).toBeVisible();
-  });
-
-  test("should show error with invalid credentials", async ({ page }) => {
-    // Open login modal
-    const loginButton = page.getByRole("button", { name: /iniciar sesión|login/i });
-    await loginButton.click();
-
-    // Fill in with wrong credentials
-    await page.getByLabel(/email/i).fill("wrong@example.com");
-    await page.getByLabel(/contraseña|password/i).fill("wrongpassword");
-
-    // Submit form
-    const submitButton = page.getByRole("button", { name: /entrar|login/i });
-    await submitButton.click();
-
-    // Check for error message
-    const errorMessage = page.getByText(/credenciales|invalid|error/i);
-    await expect(errorMessage).toBeVisible({ timeout: 5000 });
-  });
-
-  test("should switch between login and register tabs", async ({ page }) => {
-    // Open auth modal
-    const loginButton = page.getByRole("button", { name: /iniciar sesión|login/i });
-    await loginButton.click();
-
-    // Should start on login tab
-    const emailInput = page.getByLabel(/email/i);
-    await expect(emailInput).toBeVisible();
-
-    // Switch to register tab
-    const registerTab = page.getByRole("tab", { name: /registrarse|register/i });
-    await registerTab.click();
-
-    // Check for register-specific fields (nombre field)
-    const nombreInput = page.getByLabel(/nombre/i);
-    await expect(nombreInput).toBeVisible();
-  });
-
-  test("should validate email format", async ({ page }) => {
-    // Open login modal
-    const loginButton = page.getByRole("button", { name: /iniciar sesión|login/i });
-    await loginButton.click();
-
-    // Try invalid email
-    await page.getByLabel(/email/i).fill("invalid-email");
-    await page.getByLabel(/contraseña|password/i).fill("password123");
-
-    // Try to submit
-    const submitButton = page.getByRole("button", { name: /entrar|login/i });
-    await submitButton.click();
-
-    // Should show validation error
-    const validationError = page.getByText(/email.*válido|invalid email/i);
-    await expect(validationError).toBeVisible();
-  });
-
-  test("should logout successfully", async ({ page }) => {
-    // First login
-    await page.goto("/");
-    const loginButton = page.getByRole("button", { name: /iniciar sesión|login/i });
-    await loginButton.click();
-
-    await page.getByLabel(/email/i).fill("test@example.com");
-    await page.getByLabel(/contraseña|password/i).fill("password123");
-
-    const submitButton = page.getByRole("button", { name: /entrar|login/i });
-    await submitButton.click();
-
-    await page.waitForURL("/aprende");
-
-    // Now logout
-    const userMenu = page.getByRole("button", { name: /perfil|profile/i });
-    await userMenu.click();
-
-    const logoutButton = page.getByRole("menuitem", {
-      name: /cerrar sesión|logout/i,
-    });
-    await logoutButton.click();
-
-    // Should redirect to home
-    await page.waitForURL("/");
-    await expect(page).toHaveURL("/");
+  test("validates fields before calling the server", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Email", { exact: true }).fill("invalid-email");
+    await page.getByRole("button", { name: "Log in" }).click();
+    await expect(page.getByText("That doesn't look like an email.")).toBeVisible();
+    await expect(page.getByText("Enter your password.")).toBeVisible();
   });
 });
