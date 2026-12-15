@@ -186,6 +186,7 @@ body {
   --color-shell-muted: #4f6d7a;
   --color-shell-accent: #4a6fa5;
   --color-shell-ink: #166088;
+  --color-shell-error: #b4352b;
   --font-display: "Fredoka", system-ui, sans-serif;
   --font-body: "DM Sans", system-ui, sans-serif;
 }

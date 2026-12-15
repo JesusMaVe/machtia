@@ -189,7 +189,7 @@ function AppLayout() {
               {/* User Menu - Desktop */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-10 w-10 rounded-full hover-scale">
+                  <Button variant="ghost" aria-label="Profile menu" className="relative h-10 w-10 rounded-full hover-scale">
                     <Avatar className="h-10 w-10 border-2 border-[#2db3b6]">
                       <AvatarFallback className="bg-gradient-jade text-white font-semibold">
                         {user ? getInitials(user.nombre) : "U"}

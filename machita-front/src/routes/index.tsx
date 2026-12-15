@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useAuth, AuthModal } from "@/features/auth";
+import { useEffect } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useAuth } from "@/features/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,24 +19,12 @@ export const Route = createFileRoute("/")({
 function Home() {
   const { isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authModalTab, setAuthModalTab] = useState<"login" | "register">("register");
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
       navigate({ to: "/aprende" });
     }
   }, [isAuthenticated, isLoading, navigate]);
-
-  const handleOpenRegister = () => {
-    setAuthModalTab("register");
-    setAuthModalOpen(true);
-  };
-
-  const handleOpenLogin = () => {
-    setAuthModalTab("login");
-    setAuthModalOpen(true);
-  };
 
   if (isLoading) {
     return (
@@ -67,11 +55,11 @@ function Home() {
               </div>
 
               <Button
-                onClick={handleOpenLogin}
+                asChild
                 variant="ghost"
                 className="text-obsidiana dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800"
               >
-                Iniciar Sesión
+                <Link to="/login">Iniciar Sesión</Link>
               </Button>
             </div>
           </div>
@@ -93,12 +81,14 @@ function Home() {
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button
-                onClick={handleOpenRegister}
+                asChild
                 size="lg"
                 className="bg-tierra hover:bg-tierra-dark text-white px-8 py-6 text-lg"
               >
-                <Sparkles className="mr-2 h-5 w-5" />
-                Comenzar Gratis
+                <Link to="/register">
+                  <Sparkles className="mr-2 h-5 w-5" />
+                  Comenzar Gratis
+                </Link>
               </Button>
             </div>
           </div>
@@ -157,7 +147,6 @@ function Home() {
       </div>
 
       {/* Auth Modal */}
-      <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} defaultTab={authModalTab} />
     </>
   );
 }

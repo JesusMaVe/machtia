@@ -66,9 +66,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // Solo necesitamos establecer el user state
       setUser(response.user);
     } catch (error) {
-      if (error instanceof APIError) {
-        throw new Error(error.message);
-      }
+      if (error instanceof APIError) throw error;
       throw new Error("Error al iniciar sesión");
     }
   };

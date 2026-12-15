@@ -2,19 +2,10 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Lección E2E", () => {
   test.beforeEach(async ({ page }) => {
-    // Login first
-    await page.goto("/");
-
-    const loginButton = page.getByRole("button", {
-      name: /iniciar sesión|login/i,
-    });
-    await loginButton.click();
-
-    await page.getByLabel(/email/i).fill("test@example.com");
-    await page.getByLabel(/contraseña|password/i).fill("password123");
-
-    const submitButton = page.getByRole("button", { name: /entrar|login/i });
-    await submitButton.click();
+    await page.goto("/login");
+    await page.getByLabel("Email", { exact: true }).fill("test@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("password123");
+    await page.getByRole("button", { name: "Log in" }).click();
 
     await page.waitForURL("/aprende");
   });
