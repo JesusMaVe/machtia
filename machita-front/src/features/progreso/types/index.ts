@@ -1,4 +1,6 @@
 import type { EstadoRacha } from "@/shared/constants";
+import type { ShellThemeId } from "@/features/snail/shellThemes";
+import type { DecorId } from "@/features/snail/terrarium";
 
 export interface Logro {
   id: string;
@@ -16,6 +18,17 @@ export interface Racha {
   estado: EstadoRacha;
   ultimaActividad: string;
   proximaExpiracion?: string; // Fecha/hora en que expira la racha
+  /** Cada uno cubre un día sin aprender; se gana uno cada 7 días de racha */
+  congeladores: number;
+  /** Lo calcula el servidor (apps/progreso/caparazon.py) */
+  caparazon: {
+    actual: ShellThemeId;
+    siguiente: ShellThemeId | null;
+    diasParaSiguiente: number | null;
+    progreso: number; // 0..1 hacia el siguiente caparazón
+    diasCrecimiento: number;
+  };
+  decoraciones: { id: DecorId; desdeDia: number; desbloqueada: boolean }[];
 }
 
 export interface Estadisticas {

@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { CheckCircledIcon, LockClosedIcon } from "@radix-ui/react-icons";
 import { Coins } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "@tanstack/react-router";
 
 interface LeccionCardProps {
   leccion: Leccion;
@@ -16,9 +16,11 @@ export function LeccionCard({ leccion }: LeccionCardProps) {
 
   return (
     <Link
-      to={bloqueada ? "#" : `/leccion/${id}`}
+      to="/leccion/$leccionId"
+      params={{ leccionId: String(id) }}
+      disabled={bloqueada}
+      aria-disabled={bloqueada}
       className="block h-full"
-      onClick={(e) => bloqueada && e.preventDefault()}
     >
       <Card
         className={`

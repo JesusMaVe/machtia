@@ -4,10 +4,12 @@ Mapean los datos del backend a formato esperado por el frontend TypeScript.
 """
 from datetime import datetime, timedelta
 
+from .caparazon import decoraciones, estado_al_dia, racha_sigue_viva, resumen_caparazon
+
 
 def serializar_racha_frontend(racha) -> dict:
     """
-    Serializa la racha al formato esperado por el frontend TypeScript.
+    Serializa la racha y el caparazón al formato esperado por el frontend.
 
     Frontend espera:
     {
@@ -16,39 +18,39 @@ def serializar_racha_frontend(racha) -> dict:
       estado: 'nueva' | 'activa' | 'en_riesgo' | 'perdida';
       ultimaActividad: string;
       proximaExpiracion?: string;
+      congeladores: number;
+      caparazon: { actual, siguiente, diasParaSiguiente, progreso, diasCrecimiento };
+      decoraciones: { id, desdeDia, desbloqueada }[];
     }
-
-    Args:
-        racha: Instancia de Racha
-
-    Returns:
-        dict: Racha serializada para frontend
     """
-    # Determinar estado de la racha
     hoy = datetime.utcnow().date()
+    estado_guardado = racha.estado_caparazon()
     estado = 'nueva'
     proxima_expiracion = None
 
     if racha.ultimaActividad:
-        ultima_actividad_date = racha.ultimaActividad.date()
-
-        if ultima_actividad_date == hoy:
-            estado = 'activa'
-            # Expira mañana si no estudia
-            proxima_expiracion = (hoy + timedelta(days=2)).strftime('%Y-%m-%d')
-        elif ultima_actividad_date == hoy - timedelta(days=1):
-            estado = 'en_riesgo'  # Última actividad ayer, hoy aún puede estudiar
-            # Expira hoy si no estudia
-            proxima_expiracion = (hoy + timedelta(days=1)).strftime('%Y-%m-%d')
-        else:
+        ultima = racha.ultimaActividad.date()
+        if not racha_sigue_viva(racha.dias_perdidos(hoy), estado_guardado.congeladores):
             estado = 'perdida'
+        else:
+            estado = 'activa' if ultima == hoy else 'en_riesgo'
+            # Cada congelador alarga un día el plazo para volver a aprender
+            proxima_expiracion = (
+                ultima + timedelta(days=2 + estado_guardado.congeladores)
+            ).strftime('%Y-%m-%d')
+
+    # Si la racha ya se rompió, se muestra el caparazón que le queda
+    visible = estado_al_dia(estado_guardado, racha.dias_perdidos(hoy))
 
     return {
-        'diasActuales': racha.rachaActual,
+        'diasActuales': visible.racha,
         'diasMaximos': racha.rachaMaxima,
         'estado': estado,
         'ultimaActividad': racha.ultimaActividad.strftime('%Y-%m-%dT%H:%M:%S.000Z') if racha.ultimaActividad else None,
-        'proximaExpiracion': proxima_expiracion
+        'proximaExpiracion': proxima_expiracion,
+        'congeladores': visible.congeladores,
+        'caparazon': {**resumen_caparazon(visible.dias_caparazon), 'diasCrecimiento': visible.dias_caparazon},
+        'decoraciones': decoraciones(racha.rachaMaxima),
     }
 
 

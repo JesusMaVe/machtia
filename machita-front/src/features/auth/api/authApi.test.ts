@@ -165,14 +165,13 @@ describe("authApi", () => {
   describe("Error Handling", () => {
     it("should handle network errors", async () => {
       // Mock fetch to throw network error
-      const originalFetch = global.fetch;
-      global.fetch = vi.fn().mockRejectedValue(new Error("Network error"));
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Network error"));
 
       await expect(authApi.login({ email: "test", password: "test" })).rejects.toThrow(
         "Network error"
       );
 
-      global.fetch = originalFetch;
+      fetchSpy.mockRestore();
     });
   });
 });

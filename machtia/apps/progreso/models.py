@@ -4,6 +4,8 @@ Modelos de progreso usando Mongoengine (ODM para MongoDB)
 from mongoengine import Document, EmbeddedDocument, StringField, IntField, ListField, DateTimeField, EmbeddedDocumentField, BooleanField
 from datetime import datetime, timedelta
 
+from .caparazon import EstadoCaparazon, registrar_dia
+
 
 class ActividadDiaria(EmbeddedDocument):
     """
@@ -67,6 +69,11 @@ class Racha(Document):
     rachaMaxima = IntField(default=0, min_value=0)
     ultimaActividad = DateTimeField(default=None)
 
+    # Caparazón: días de crecimiento (baja un caparazón al romper la racha)
+    # None = documento anterior a Shellingo; se inicia con rachaActual
+    diasCaparazon = IntField(default=None, min_value=0, null=True)
+    congeladores = IntField(default=0, min_value=0)
+
     # Historial de actividad diaria
     diasActivos = ListField(EmbeddedDocumentField(ActividadDiaria), default=list)
 
@@ -91,39 +98,30 @@ class Racha(Document):
     def __str__(self) -> str:
         return f"Racha de usuario {self.usuario_id}: {self.rachaActual} días"
 
+    def estado_caparazon(self) -> EstadoCaparazon:
+        # Documentos anteriores a Shellingo: el caparazón arranca con la racha
+        dias = self.rachaActual if self.diasCaparazon is None else self.diasCaparazon
+        return EstadoCaparazon(self.rachaActual, dias, self.congeladores)
+
+    def dias_perdidos(self, hoy) -> int:
+        """Días completos sin aprender entre la última actividad y hoy."""
+        return (hoy - self.ultimaActividad.date()).days - 1 if self.ultimaActividad else 0
+
     def actualizar_racha(self) -> dict:
         """
-        Actualiza la racha basándose en la actividad de hoy.
+        Registra el día de aprendizaje de hoy en la racha y el caparazón.
 
-        Lógica:
-        - Si estudió hoy, mantiene o incrementa racha
-        - Si estudió ayer, incrementa racha
-        - Si no estudió ayer ni hoy, reinicia racha a 1
+        Las reglas (congeladores, bajar de caparazón) están en caparazon.py.
 
         Returns:
             dict: Info sobre la actualización (rachaAnterior, rachaActual, etc.)
         """
-        hoy = datetime.utcnow().date()
+        ahora = datetime.utcnow()
+        hoy = ahora.date()
         racha_anterior = self.rachaActual
+        primera_vez = self.ultimaActividad is None
 
-        # Si nunca ha estudiado
-        if not self.ultimaActividad:
-            self.rachaActual = 1
-            self.rachaMaxima = max(self.rachaMaxima, 1)
-            self.ultimaActividad = datetime.utcnow()
-            self.updatedAt = datetime.utcnow()
-            self.save()
-            return {
-                'rachaAnterior': racha_anterior,
-                'rachaActual': self.rachaActual,
-                'incremento': True,
-                'nuevo': True
-            }
-
-        ultima_actividad_date = self.ultimaActividad.date()
-
-        # Si ya estudió hoy, mantener racha
-        if ultima_actividad_date == hoy:
+        if self.ultimaActividad and self.ultimaActividad.date() >= hoy:
             return {
                 'rachaAnterior': racha_anterior,
                 'rachaActual': self.rachaActual,
@@ -131,34 +129,25 @@ class Racha(Document):
                 'mensaje': 'Ya estudiaste hoy'
             }
 
-        # Si estudió ayer, incrementar racha
-        ayer = hoy - timedelta(days=1)
-        if ultima_actividad_date == ayer:
-            self.rachaActual += 1
-            self.rachaMaxima = max(self.rachaMaxima, self.rachaActual)
-            self.ultimaActividad = datetime.utcnow()
-            self.updatedAt = datetime.utcnow()
-            self.save()
-            return {
-                'rachaAnterior': racha_anterior,
-                'rachaActual': self.rachaActual,
-                'incremento': True,
-                'mensaje': 'Racha incrementada'
-            }
+        estado, info = registrar_dia(self.estado_caparazon(), self.dias_perdidos(hoy))
 
-        # Si no estudió ayer, reiniciar racha
-        else:
-            self.rachaActual = 1
-            self.ultimaActividad = datetime.utcnow()
-            self.updatedAt = datetime.utcnow()
-            self.save()
-            return {
-                'rachaAnterior': racha_anterior,
-                'rachaActual': self.rachaActual,
-                'incremento': False,
-                'perdida': True,
-                'mensaje': 'Racha reiniciada'
-            }
+        perdida = info['rachaRota']
+        self.rachaActual = estado.racha
+        self.diasCaparazon = estado.dias_caparazon
+        self.congeladores = estado.congeladores
+        self.rachaMaxima = max(self.rachaMaxima, self.rachaActual)
+        self.ultimaActividad = ahora
+        self.updatedAt = ahora
+        self.save()
+
+        return {
+            'rachaAnterior': racha_anterior,
+            'rachaActual': self.rachaActual,
+            'incremento': not perdida,
+            'nuevo': primera_vez,
+            'perdida': perdida,
+            **info,
+        }
 
     def registrar_actividad(self, lecciones_completadas: int = 1, tomins_ganados: int = 5, tiempo_estudio: int = 10):
         """

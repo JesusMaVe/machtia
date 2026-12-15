@@ -1,7 +1,9 @@
 node_modules
 build
 dist
-.react-router
+
+.tanstack
+src/routeTree.gen.ts
 .git
 .cache
 coverage

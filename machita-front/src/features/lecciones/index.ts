@@ -18,7 +18,6 @@ export { LeccionCard } from "./components/molecules/LeccionCard";
 export { PalabraCard } from "./components/molecules/PalabraCard";
 
 export { LeccionesGrid } from "./components/organisms/LeccionesGrid";
-export { LeccionDetalle } from "./components/organisms/LeccionDetalle";
 export { DynamicaRouter } from "./components/organisms/DynamicaRouter";
 export { DinamicaTraduccion } from "./components/organisms/DinamicaTraduccion";
 export { SeleccionMultiple } from "./components/organisms/SeleccionMultiple";

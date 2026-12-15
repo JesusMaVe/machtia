@@ -1,15 +1,14 @@
-import { useNavigation } from "react-router";
+import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 /**
  * Barra de progreso global que se muestra durante navegaciones y mutaciones
  */
 export function NavigationProgressBar() {
-  const navigation = useNavigation();
   const [progress, setProgress] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
 
-  const isNavigating = navigation.state !== "idle";
+  const isNavigating = useRouterState({ select: (s) => s.status === "pending" });
 
   useEffect(() => {
     if (isNavigating) {

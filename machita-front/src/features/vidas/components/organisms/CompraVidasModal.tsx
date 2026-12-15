@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useFetcher } from "react-router";
+import { useState } from "react";
+import { vidasApi } from "../../api/vidasApi";
 import type { OpcionCompra } from "../../types";
 import type { User } from "@/features/auth";
 import {
@@ -26,14 +26,6 @@ interface CompraVidasModalProps {
   updateUser?: (updater: (user: User) => User) => void;
 }
 
-type CompraVidasActionData = {
-  success: boolean;
-  vidasNuevas?: number;
-  tominsRestantes?: number;
-  mensaje?: string;
-  error?: string;
-};
-
 export function CompraVidasModal({
   open,
   onOpenChange,
@@ -43,9 +35,7 @@ export function CompraVidasModal({
   updateUser,
 }: CompraVidasModalProps) {
   const [error, setError] = useState<string | null>(null);
-  const fetcher = useFetcher<CompraVidasActionData>();
-
-  const isLoading = fetcher.state === "submitting" || fetcher.state === "loading";
+  const [isLoading, setIsLoading] = useState(false);
 
   const opciones: OpcionCompra[] = [
     {
@@ -62,41 +52,32 @@ export function CompraVidasModal({
     },
   ];
 
-  // Manejar respuesta del action
-  useEffect(() => {
-    if (fetcher.data) {
-      if (
-        fetcher.data.success &&
-        fetcher.data.vidasNuevas !== undefined &&
-        fetcher.data.tominsRestantes !== undefined
-      ) {
-        // Actualizar el usuario local con las vidas y tomins nuevos
-        if (updateUser) {
-          updateUser((user) => ({
-            ...user,
-            vidas: fetcher.data!.vidasNuevas!,
-            tomin: fetcher.data!.tominsRestantes!,
-          }));
-        }
-
-        // Llamar callback adicional si existe
-        if (onCompraExitosa) {
-          onCompraExitosa();
-        }
-
-        // Cerrar modal
-        onOpenChange(false);
-        setError(null);
-      } else if (fetcher.data.error || fetcher.data.mensaje) {
-        setError(fetcher.data.error || fetcher.data.mensaje || "Error al comprar vidas");
-      }
-    }
-  }, [fetcher.data, updateUser, onCompraExitosa, onOpenChange]);
-
-  const handleCompra = (tipo: "una_vida" | "restaurar_todas") => {
+  const handleCompra = async (tipo: "una_vida" | "restaurar_todas") => {
     setError(null);
+    setIsLoading(true);
 
-    fetcher.submit({ tipo }, { method: "post", action: "/vidas/comprar" });
+    try {
+      const resultado =
+        tipo === "una_vida" ? await vidasApi.comprarUna() : await vidasApi.restaurarTodas();
+
+      if (!resultado.exito) {
+        setError(resultado.mensaje || "Error al comprar vidas");
+        return;
+      }
+
+      // Actualizar el usuario local con las vidas y tomins nuevos
+      updateUser?.((user) => ({
+        ...user,
+        vidas: resultado.vidasNuevas,
+        tomin: resultado.tominsRestantes,
+      }));
+      onCompraExitosa?.();
+      onOpenChange(false);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Error al comprar vidas");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
