@@ -1,4 +1,4 @@
-import { Outlet, Link, useNavigate, Navigate, createFileRoute } from "@tanstack/react-router";
+import { Outlet, Link, useNavigate, Navigate, createFileRoute, useMatchRoute } from "@tanstack/react-router";
 import { useAuth } from "@/features/auth";
 import { FloatingSidebar } from "@/shared/components/organisms";
 import { NavigationProgressBar } from "@/shared/components/atoms";
@@ -40,6 +40,8 @@ export const Route = createFileRoute("/_app")({
 
 function AppLayout() {
   const { user, isAuthenticated, logout, isLoading, updateUser } = useAuth();
+  // Today shows its own streak and freezes; the floating stats would cover it
+  const enToday = Boolean(useMatchRoute()({ to: "/aprende" }));
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { isOpen, closeModal } = useVidasModal();
@@ -150,7 +152,7 @@ function AppLayout() {
                 activeProps={{ className: "text-[#2db3b6] font-semibold" }}
                 inactiveProps={{ className: "text-gray-600 dark:text-gray-300" }}
               >
-                Aprende
+                Today
               </Link>
               <Link
                 to="/lecciones"
@@ -277,7 +279,7 @@ function AppLayout() {
                       activeProps={{ className: "bg-[#2db3b6]/10 text-[#2db3b6] font-semibold" }}
                       inactiveProps={{ className: "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800" }}
                     >
-                      Aprende
+                      Today
                     </Link>
                     <Link
                       to="/lecciones"
@@ -321,7 +323,7 @@ function AppLayout() {
       </header>
 
       {/* Sidebar flotante con gamificación */}
-      {user && (
+      {user && !enToday && (
         <FloatingSidebar
           vidas={user.vidas}
           tomins={user.tomin}

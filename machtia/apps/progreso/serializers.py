@@ -5,6 +5,7 @@ Mapean los datos del backend a formato esperado por el frontend TypeScript.
 from datetime import datetime, timedelta
 
 from .caparazon import decoraciones, estado_al_dia, racha_sigue_viva, resumen_caparazon
+from .habitos import habito_hecho, semana
 
 
 def serializar_racha_frontend(racha) -> dict:
@@ -222,3 +223,38 @@ def serializar_logros_disponibles_frontend(racha) -> list:
                     break
 
     return logros_disponibles
+
+
+def serializar_hoy(plan, racha) -> dict:
+    """
+    El día de hoy para la página Today:
+
+      habitos: { id, titulo, detalle, tipo, meta, hecho, hechoA }[];
+      racha: (serializar_racha_frontend);
+      semana: { fecha, estado: 'hecho' | 'congelado' | 'perdido' | 'hoy' }[]  (7 días, hoy al final);
+      leccionesHoy: number;
+    """
+    hoy = datetime.utcnow().date()
+    dia = plan.dia(hoy)
+    habitos = []
+    for h in plan.habitos:
+        hecho = habito_hecho(h, dia.completados, dia.lecciones)
+        habitos.append({
+            'id': h.id,
+            'titulo': h.titulo,
+            'detalle': h.detalle,
+            'tipo': h.tipo,
+            'meta': h.metaLecciones,
+            'hecho': hecho,
+            'hechoA': dia.completados.get(h.id) if hecho else None,
+        })
+    return {
+        'habitos': habitos,
+        'racha': serializar_racha_frontend(racha),
+        'semana': semana(
+            hoy,
+            [d.date() for d in racha.diasRacha],
+            [d.date() for d in racha.diasCongelados],
+        ),
+        'leccionesHoy': dia.lecciones,
+    }

@@ -1,0 +1,115 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+} from "@tanstack/react-router";
+import { http, HttpResponse } from "msw";
+import { server } from "@/test/setup";
+import { mockHoy } from "@/test/mocks/data";
+import { TodayPage } from "./TodayPage";
+
+vi.mock("@/features/snail/SnailScene", () => ({
+  SnailScene: () => <div data-testid="snail-scene" />,
+}));
+
+const API = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+
+function renderToday() {
+  const rootRoute = createRootRoute();
+  const route = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/",
+    component: () => <TodayPage hoyInicial={mockHoy} nombre="Ana" proximaLeccion={null} />,
+  });
+  const router = createRouter({
+    routeTree: rootRoute.addChildren([route]),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
+  return render(<RouterProvider router={router} />);
+}
+
+describe("TodayPage", () => {
+  it("shows habits, pending count and the week", async () => {
+    renderToday();
+    expect(await screen.findByRole("heading", { name: /2 habits to go/ })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Learn 5 new words" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Listen for 10 minutes" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Finish 1 lesson" })).toHaveAttribute("aria-readonly", "true");
+    const semana = screen.getByRole("list", { name: "Last 7 days" });
+    expect(within(semana).getByLabelText(/Friday: covered by a streak freeze/)).toBeInTheDocument();
+    expect(within(semana).getByLabelText(/Tuesday: today/)).toBeInTheDocument();
+  });
+
+  it("checks a habit with Space and keeps the server's answer", async () => {
+    const user = userEvent.setup();
+    renderToday();
+    const listen = await screen.findByRole("checkbox", { name: "Listen for 10 minutes" });
+    listen.focus();
+    await user.keyboard(" ");
+    await waitFor(() => expect(listen).toBeChecked());
+    expect(screen.getByRole("heading", { name: /1 habit to go/ })).toBeInTheDocument();
+  });
+
+  it("rolls back a check the server refuses", async () => {
+    server.use(
+      http.post(`${API}/progreso/habitos/:id/marcar/`, () =>
+        HttpResponse.json({ error: "nope" }, { status: 500 })
+      )
+    );
+    const user = userEvent.setup();
+    renderToday();
+    const listen = await screen.findByRole("checkbox", { name: "Listen for 10 minutes" });
+    await user.click(listen);
+    await waitFor(() => expect(listen).not.toBeChecked());
+  });
+
+  it("does not toggle the lesson habit by hand", async () => {
+    const user = userEvent.setup();
+    renderToday();
+    const lesson = await screen.findByRole("checkbox", { name: "Finish 1 lesson" });
+    await user.click(lesson);
+    expect(lesson).not.toBeChecked();
+  });
+
+  it("edits habits: rename, add, remove and save", async () => {
+    const user = userEvent.setup();
+    renderToday();
+    await user.click(await screen.findByRole("button", { name: "Edit habits" }));
+
+    const nombre1 = screen.getByRole("textbox", { name: "Habit 1 name" });
+    await user.clear(nombre1);
+    await user.type(nombre1, "Read a page");
+    await user.click(screen.getByRole("button", { name: "Remove habit 3" }));
+    await user.click(screen.getByRole("button", { name: "Add habit" }));
+    await user.type(screen.getByRole("textbox", { name: "Habit 3 name" }), "Sing a song");
+    await user.click(screen.getByRole("button", { name: "Save habits" }));
+
+    expect(await screen.findByRole("checkbox", { name: "Read a page" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Sing a song" })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Listen for 10 minutes" })).not.toBeInTheDocument();
+  });
+
+  it("shows the server's error and stays in edit mode", async () => {
+    const user = userEvent.setup();
+    renderToday();
+    await user.click(await screen.findByRole("button", { name: "Edit habits" }));
+    await user.click(screen.getByRole("button", { name: "Add habit" }));
+    await user.click(screen.getByRole("button", { name: "Save habits" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Every habit needs a name.");
+    expect(screen.getByRole("button", { name: "Save habits" })).toBeInTheDocument();
+  });
+
+  it("cancel discards edits", async () => {
+    const user = userEvent.setup();
+    renderToday();
+    await user.click(await screen.findByRole("button", { name: "Edit habits" }));
+    await user.clear(screen.getByRole("textbox", { name: "Habit 1 name" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("checkbox", { name: "Learn 5 new words" })).toBeInTheDocument();
+  });
+});

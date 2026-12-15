@@ -10,7 +10,7 @@ from apps.autenticacion.utils import require_auth, require_role
 from apps.autenticacion.security_utils import sanitizar_input_mongo
 from apps.autenticacion.error_handler import manejar_error_seguro, log_security_event, obtener_ip_cliente
 from apps.autenticacion.rate_limit_decorators import rate_limit_api, rate_limit_leccion, rate_limit_admin
-from apps.progreso.models import Racha
+from apps.progreso.models import PlanHabitos, Racha
 from .models import Leccion, Palabra
 from .serializers import serializar_leccion_frontend, serializar_resultado_completar, serializar_resultado_fallar
 
@@ -292,42 +292,10 @@ def completar_leccion(request, leccion_id):
         usuario.completar_leccion(leccion_id, tomins_recompensa)
 
         # === SISTEMA DE PROGRESO ===
-        # Buscar o crear racha del usuario
-        from apps.progreso.models import ActividadDiaria, Logro
-
-        racha_data = db.rachas.find_one({'usuario_id': str(usuario.id)})
-
-        if not racha_data:
-            # Crear nueva racha
-            racha = Racha(usuario_id=str(usuario.id))
-            racha.save()
-            racha_data = db.rachas.find_one({'usuario_id': str(usuario.id)})
-
-        # Reconstruir objeto Racha con embedded documents
-        racha_dict = {}
-
-        # Copiar campos simples
-        for k, v in racha_data.items():
-            if k not in ['_id', 'diasActivos', 'logrosDesbloqueados']:
-                racha_dict[k] = v
-
-        # Reconstruir embedded documents
-        dias_activos = []
-        for dia_data in racha_data.get('diasActivos', []):
-            dias_activos.append(ActividadDiaria(**dia_data))
-        racha_dict['diasActivos'] = dias_activos
-
-        logros = []
-        for logro_data in racha_data.get('logrosDesbloqueados', []):
-            logros.append(Logro(**logro_data))
-        racha_dict['logrosDesbloqueados'] = logros
-
-        # Crear objeto Racha
-        racha = Racha(**racha_dict)
-        racha.id = racha_data['_id']
-
-        # Actualizar racha
-        racha.actualizar_racha()
+        # La lección cuenta para el hábito de lecciones; la racha avanza
+        # solo cuando todos los hábitos de hoy están hechos.
+        racha = Racha.de_usuario(str(usuario.id))
+        PlanHabitos.de_usuario(str(usuario.id)).sumar_leccion(racha)
 
         # Registrar actividad del día
         racha.registrar_actividad(
