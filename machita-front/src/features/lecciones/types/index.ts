@@ -36,7 +36,6 @@ export interface Leccion {
   dificultad: Dificultad;
   tema?: Tema;
   palabras: Palabra[];
-  tomins: number; // Tomins que se ganan al completar
   completada: boolean;
   bloqueada: boolean;
   estrellas?: number; // 0-3, opcional para futuras versiones
@@ -50,10 +49,8 @@ export interface LeccionesPorNivel {
 
 export interface ResultadoLeccion {
   exito: boolean;
-  tomins: number;
   mensaje: string;
-  vidasRestantes: number;
-  nuevosLogros?: string[]; // IDs de logros desbloqueados
+  nivelCompletado: boolean;
 }
 
 export interface EstadoPractica {

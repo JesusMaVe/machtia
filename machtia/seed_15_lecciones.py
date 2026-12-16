@@ -29,7 +29,6 @@ def crear_lecciones(force=False):
             "tema": "saludos",
             "dificultad": "principiante",
             "contenido": "Aprende los saludos más comunes en náhuatl",
-            "tominsAlCompletar": 5,
             "palabras": [
                 {"palabra_nahuatl": "Niltze", "español": "Hola", "audio": None},
                 {"palabra_nahuatl": "Tlenón ticpiya?", "español": "¿Cómo estás?", "audio": None},
@@ -44,7 +43,6 @@ def crear_lecciones(force=False):
             "tema": "familia",
             "dificultad": "principiante",
             "contenido": "Conoce los nombres de los miembros de la familia",
-            "tominsAlCompletar": 5,
             "palabras": [
                 {"palabra_nahuatl": "Tahtli", "español": "Padre", "audio": None},
                 {"palabra_nahuatl": "Nantli", "español": "Madre", "audio": None},
@@ -60,7 +58,6 @@ def crear_lecciones(force=False):
             "tema": "números",
             "dificultad": "principiante",
             "contenido": "Aprende a contar del 1 al 10 en náhuatl",
-            "tominsAlCompletar": 5,
             "palabras": [
                 {"palabra_nahuatl": "Ce", "español": "Uno", "audio": None},
                 {"palabra_nahuatl": "Ome", "español": "Dos", "audio": None},
@@ -80,7 +77,6 @@ def crear_lecciones(force=False):
             "tema": "colores",
             "dificultad": "principiante",
             "contenido": "Descubre los colores principales en náhuatl",
-            "tominsAlCompletar": 5,
             "palabras": [
                 {"palabra_nahuatl": "Iztac", "español": "Blanco", "audio": None},
                 {"palabra_nahuatl": "Tliltic", "español": "Negro", "audio": None},
@@ -96,7 +92,6 @@ def crear_lecciones(force=False):
             "tema": "animales",
             "dificultad": "principiante",
             "contenido": "Conoce los nombres de animales comunes",
-            "tominsAlCompletar": 5,
             "palabras": [
                 {"palabra_nahuatl": "Itzcuintli", "español": "Perro", "audio": None},
                 {"palabra_nahuatl": "Miztli", "español": "Gato", "audio": None},
@@ -113,7 +108,6 @@ def crear_lecciones(force=False):
             "tema": "comida",
             "dificultad": "principiante",
             "contenido": "Aprende los nombres de alimentos típicos",
-            "tominsAlCompletar": 5,
             "palabras": [
                 {"palabra_nahuatl": "Tlaxcalli", "español": "Tortilla", "audio": None},
                 {"palabra_nahuatl": "Elotl", "español": "Elote", "audio": None},
@@ -130,7 +124,6 @@ def crear_lecciones(force=False):
             "tema": "cuerpo",
             "dificultad": "intermedio",
             "contenido": "Identifica las partes del cuerpo en náhuatl",
-            "tominsAlCompletar": 7,
             "palabras": [
                 {"palabra_nahuatl": "Cuaitl", "español": "Cabeza", "audio": None},
                 {"palabra_nahuatl": "Ixtli", "español": "Cara", "audio": None},
@@ -148,7 +141,6 @@ def crear_lecciones(force=False):
             "tema": "naturaleza",
             "dificultad": "intermedio",
             "contenido": "Vocabulario sobre elementos naturales",
-            "tominsAlCompletar": 7,
             "palabras": [
                 {"palabra_nahuatl": "Tonatiuh", "español": "Sol", "audio": None},
                 {"palabra_nahuatl": "Metztli", "español": "Luna", "audio": None},
@@ -165,7 +157,6 @@ def crear_lecciones(force=False):
             "tema": "hogar",
             "dificultad": "intermedio",
             "contenido": "Objetos y espacios del hogar",
-            "tominsAlCompletar": 7,
             "palabras": [
                 {"palabra_nahuatl": "Calli", "español": "Casa", "audio": None},
                 {"palabra_nahuatl": "Quixohuayan", "español": "Puerta", "audio": None},
@@ -181,7 +172,6 @@ def crear_lecciones(force=False):
             "tema": "expresiones",
             "dificultad": "intermedio",
             "contenido": "Frases útiles para el día a día",
-            "tominsAlCompletar": 7,
             "palabras": [
                 {"palabra_nahuatl": "Quenin?", "español": "¿Cómo?", "audio": None},
                 {"palabra_nahuatl": "Canin?", "español": "¿Dónde?", "audio": None},
@@ -196,7 +186,6 @@ def crear_lecciones(force=False):
             "tema": "tiempo",
             "dificultad": "intermedio",
             "contenido": "Vocabulario sobre el tiempo y las estaciones",
-            "tominsAlCompletar": 7,
             "palabras": [
                 {"palabra_nahuatl": "Tonalli", "español": "Día", "audio": None},
                 {"palabra_nahuatl": "Yohualli", "español": "Noche", "audio": None},
@@ -212,7 +201,6 @@ def crear_lecciones(force=False):
             "tema": "verbos",
             "dificultad": "avanzado",
             "contenido": "Aprende verbos de uso común",
-            "tominsAlCompletar": 10,
             "palabras": [
                 {"palabra_nahuatl": "Nitlazohtla", "español": "Yo amo", "audio": None},
                 {"palabra_nahuatl": "Nicochi", "español": "Yo duermo", "audio": None},
@@ -230,7 +218,6 @@ def crear_lecciones(force=False):
             "tema": "profesiones",
             "dificultad": "avanzado",
             "contenido": "Conoce diferentes profesiones en náhuatl",
-            "tominsAlCompletar": 10,
             "palabras": [
                 {"palabra_nahuatl": "Ticitl", "español": "Médico/Curandero", "audio": None},
                 {"palabra_nahuatl": "Tlamatini", "español": "Sabio/Maestro", "audio": None},
@@ -246,7 +233,6 @@ def crear_lecciones(force=False):
             "tema": "emociones",
             "dificultad": "avanzado",
             "contenido": "Expresa cómo te sientes en náhuatl",
-            "tominsAlCompletar": 10,
             "palabras": [
                 {"palabra_nahuatl": "Nipaqui", "español": "Estoy feliz", "audio": None},
                 {"palabra_nahuatl": "Nichocani", "español": "Estoy triste", "audio": None},
@@ -262,7 +248,6 @@ def crear_lecciones(force=False):
             "tema": "conversación",
             "dificultad": "avanzado",
             "contenido": "Conversaciones más complejas",
-            "tominsAlCompletar": 10,
             "palabras": [
                 {"palabra_nahuatl": "Tlen motoca?", "español": "¿Cómo te llamas?", "audio": None},
                 {"palabra_nahuatl": "Canin tinemih?", "español": "¿Dónde vives?", "audio": None},
@@ -300,8 +285,7 @@ def crear_lecciones(force=False):
             nombre=leccion_data['nombre'],
             tema=leccion_data['tema'],
             dificultad=leccion_data['dificultad'],
-            contenido=leccion_data['contenido'],
-            tominsAlCompletar=leccion_data['tominsAlCompletar']
+            contenido=leccion_data['contenido']
         )
 
         # Agregar palabras

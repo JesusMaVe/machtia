@@ -94,7 +94,7 @@ export function Emparejamiento({ pares, onComplete }: EmparejamientoProps) {
       return cn(
         "w-full h-12 transition-all duration-300",
         "bg-gradient-verde-soft border-[#76b57b] text-[#76b57b] opacity-60",
-        "dark:bg-purple-500/10 dark:border-purple-500 dark:text-purple-400"
+        ""
       );
     }
 
@@ -102,7 +102,7 @@ export function Emparejamiento({ pares, onComplete }: EmparejamientoProps) {
       return cn(
         "w-full h-12 transition-all duration-300",
         "bg-gradient-verde-soft border-[#76b57b] text-[#76b57b]",
-        "dark:bg-purple-500/10 dark:border-purple-500 dark:text-purple-400",
+        "",
         "scale-105"
       );
     }
@@ -111,7 +111,7 @@ export function Emparejamiento({ pares, onComplete }: EmparejamientoProps) {
       return cn(
         "w-full h-12 transition-all duration-300",
         "bg-gradient-brown-soft border-[#d4a574] text-[#d4a574]",
-        "dark:bg-orange-500/10 dark:border-orange-500 dark:text-orange-400",
+        "",
         "animate-pulse"
       );
     }
@@ -120,15 +120,15 @@ export function Emparejamiento({ pares, onComplete }: EmparejamientoProps) {
       return cn(
         "w-full h-12 transition-all duration-300",
         "ring-2 ring-[#2db3b6] bg-gradient-jade-soft border-[#2db3b6]",
-        "dark:ring-orange-500 dark:bg-orange-500/10 dark:border-orange-500"
+        ""
       );
     }
 
     return cn(
       "w-full h-12 transition-all duration-300",
-      "border-gray-300 dark:border-gray-600",
+      "border-gray-300",
       "hover:border-[#2db3b6] hover:bg-gradient-jade-soft",
-      "dark:hover:border-orange-500"
+      ""
     );
   };
 
@@ -143,7 +143,7 @@ export function Emparejamiento({ pares, onComplete }: EmparejamientoProps) {
       return cn(
         "w-full h-12 transition-all duration-300",
         "bg-gradient-verde-soft border-[#76b57b] text-[#76b57b] opacity-60",
-        "dark:bg-purple-500/10 dark:border-purple-500 dark:text-purple-400"
+        ""
       );
     }
 
@@ -151,29 +151,29 @@ export function Emparejamiento({ pares, onComplete }: EmparejamientoProps) {
       return cn(
         "w-full h-12 transition-all duration-300",
         "bg-gradient-brown-soft border-[#d4a574] text-[#d4a574]",
-        "dark:bg-orange-500/10 dark:border-orange-500 dark:text-orange-400",
+        "",
         "animate-pulse"
       );
     }
 
     return cn(
       "w-full h-12 transition-all duration-300",
-      "border-gray-300 dark:border-gray-600",
+      "border-gray-300",
       seleccionNahuatl
-        ? "hover:border-[#2db3b6] hover:bg-gradient-jade-soft dark:hover:border-orange-500"
+        ? "hover:border-[#2db3b6] hover:bg-gradient-jade-soft"
         : "opacity-70 cursor-not-allowed"
     );
   };
 
   return (
-    <Card className="bg-white dark:bg-[#1a1a1a] border-gray-200 dark:border-gray-700">
+    <Card className="bg-white border-gray-200">
       <CardContent className="p-6 space-y-6">
         {/* Instrucciones y progreso */}
         <div className="text-center space-y-3">
-          <h3 className="text-lg font-semibold text-obsidiana dark:text-white">
+          <h3 className="text-lg font-semibold text-obsidiana">
             Conecta cada palabra con su traducción
           </h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-500">
             Selecciona primero una palabra en náhuatl, luego su traducción
           </p>
           <Progress value={progreso} className="h-2" />
@@ -186,9 +186,7 @@ export function Emparejamiento({ pares, onComplete }: EmparejamientoProps) {
         <div className="grid grid-cols-2 gap-4">
           {/* Columna Náhuatl */}
           <div className="space-y-3">
-            <p className="text-sm font-medium text-center text-obsidiana dark:text-white mb-2">
-              Náhuatl
-            </p>
+            <p className="text-sm font-medium text-center text-obsidiana mb-2">Náhuatl</p>
             {opcionesNahuatl.map((nahuatl) => (
               <Button
                 key={nahuatl}
@@ -205,9 +203,7 @@ export function Emparejamiento({ pares, onComplete }: EmparejamientoProps) {
 
           {/* Columna Español */}
           <div className="space-y-3">
-            <p className="text-sm font-medium text-center text-obsidiana dark:text-white mb-2">
-              Español
-            </p>
+            <p className="text-sm font-medium text-center text-obsidiana mb-2">Español</p>
             {opcionesEspanol.map((espanol) => {
               const parCompletado = pares.find(
                 (p) => p.espanol === espanol && paresCompletados.includes(p.nahuatl)
@@ -231,7 +227,7 @@ export function Emparejamiento({ pares, onComplete }: EmparejamientoProps) {
         {/* Contador de errores */}
         {errores > 0 && (
           <div className="text-center pt-2">
-            <p className="text-sm text-[#d4a574] dark:text-orange-400 flex items-center justify-center gap-1">
+            <p className="text-sm text-[#d4a574] flex items-center justify-center gap-1">
               <Cross2Icon className="h-4 w-4" />
               {errores} {errores === 1 ? "error" : "errores"}
             </p>

@@ -280,7 +280,7 @@ describe("AuthContext", () => {
         expect(result.current.isLoading).toBe(false);
       });
 
-      const updatedUser = { ...mockUser, nombre: "Updated Name", tomin: 200 };
+      const updatedUser = { ...mockUser, nombre: "Updated Name" };
 
       act(() => {
         result.current.updateUser(updatedUser);
@@ -288,7 +288,6 @@ describe("AuthContext", () => {
 
       expect(result.current.user).toEqual(updatedUser);
       expect(result.current.user?.nombre).toBe("Updated Name");
-      expect(result.current.user?.tomin).toBe(200);
     });
   });
 
@@ -306,17 +305,17 @@ describe("AuthContext", () => {
 
       // Change user locally
       act(() => {
-        result.current.updateUser({ ...mockUser, tomin: 0 });
+        result.current.updateUser({ ...mockUser, nombre: "Changed" });
       });
 
-      expect(result.current.user?.tomin).toBe(0);
+      expect(result.current.user?.nombre).toBe("Changed");
 
       // Refresh should restore from API
       await act(async () => {
         await result.current.refreshUser();
       });
 
-      expect(result.current.user?.tomin).toBe(mockUser.tomin);
+      expect(result.current.user?.nombre).toBe(mockUser.nombre);
     });
 
     it("should not refresh user when no token exists", async () => {

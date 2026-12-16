@@ -46,7 +46,6 @@ def serializar_leccion_frontend(leccion_data: dict, usuario=None) -> dict:
       descripcion: string;
       dificultad: 'principiante' | 'intermedio' | 'avanzado';
       palabras: Palabra[];
-      tomins: number;
       completada: boolean;
       bloqueada: boolean;
       estrellas?: number;
@@ -101,46 +100,20 @@ def serializar_leccion_frontend(leccion_data: dict, usuario=None) -> dict:
         'dificultad': leccion_data.get('dificultad', 'principiante'),
         'tema': leccion_data.get('tema'),  # Opcional
         'palabras': palabras_serializadas,
-        'tomins': leccion_data.get('tominsAlCompletar', 5),
         'completada': completada,
         'bloqueada': bloqueada,
         'estrellas': leccion_data.get('estrellas')  # Opcional
     }
 
 
-def serializar_resultado_completar(usuario, racha_actual, racha_maxima, logros_nuevos, tomins_ganados) -> dict:
+def serializar_resultado_completar(nivel_completado: bool) -> dict:
     """
-    Serializa el resultado de completar una lección.
+    Resultado de completar una lección.
 
-    Frontend espera:
-    {
-      exito: boolean;
-      tomins: number;
-      mensaje: string;
-      vidasRestantes: number;
-      nuevosLogros?: string[];
-    }
+    Frontend espera: { exito: boolean; mensaje: string; nivelCompletado: boolean }
     """
     return {
         'exito': True,
-        'tomins': tomins_ganados,
-        'mensaje': f'¡Lección completada! +{tomins_ganados} tomins',
-        'vidasRestantes': usuario.vidas,
-        'nuevosLogros': logros_nuevos if logros_nuevos else None
-    }
-
-
-def serializar_resultado_fallar(vidas_actuales) -> dict:
-    """
-    Serializa el resultado de fallar una lección.
-
-    Frontend espera:
-    {
-      vidasRestantes: number;
-      mensaje: string;
-    }
-    """
-    return {
-        'vidasRestantes': vidas_actuales,
-        'mensaje': 'Intento fallido. Has perdido una vida.' if vidas_actuales > 0 else '¡Te quedaste sin vidas!'
+        'mensaje': '¡Lección completada!',
+        'nivelCompletado': nivel_completado,
     }

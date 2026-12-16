@@ -20,7 +20,7 @@ export function DinamicaTraduccion({ palabra, onRespuesta }: DinamicaTraduccionP
           onClick={() => onRespuesta(false)}
           variant="outline"
           size="lg"
-          className="min-w-[140px] border-[#d4a574]/50 text-[#d4a574] hover:bg-gradient-brown-soft dark:hover:bg-orange-500/10"
+          className="min-w-[140px] border-[#d4a574]/50 text-[#d4a574] hover:bg-gradient-brown-soft"
         >
           <Cross2Icon className="mr-2 h-5 w-5" />
           No la sé

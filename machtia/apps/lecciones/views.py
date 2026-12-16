@@ -12,7 +12,7 @@ from apps.autenticacion.error_handler import manejar_error_seguro, log_security_
 from apps.autenticacion.rate_limit_decorators import rate_limit_api, rate_limit_leccion, rate_limit_admin
 from apps.progreso.models import PlanHabitos, Racha
 from .models import Leccion, Palabra
-from .serializers import serializar_leccion_frontend, serializar_resultado_completar, serializar_resultado_fallar
+from .serializers import serializar_leccion_frontend, serializar_resultado_completar
 
 
 @api_view(['GET'])
@@ -102,9 +102,7 @@ def listar_lecciones(request):
                     from apps.autenticacion.models import Usuario
                     usuario_data = db.usuarios.find_one({'_id': ObjectId(payload['user_id'])})
                     if usuario_data:
-                        usuario_dict = {k: v for k, v in usuario_data.items() if k != '_id'}
-                        usuario = Usuario(**usuario_dict)
-                        usuario.id = usuario_data['_id']
+                        usuario = Usuario.desde_documento(usuario_data)
             except:
                 pass  # Si falla, simplemente no hay usuario
 
@@ -176,9 +174,7 @@ def obtener_leccion(request, leccion_id):
                     from apps.autenticacion.models import Usuario
                     usuario_data = db.usuarios.find_one({'_id': ObjectId(payload['user_id'])})
                     if usuario_data:
-                        usuario_dict = {k: v for k, v in usuario_data.items() if k != '_id'}
-                        usuario = Usuario(**usuario_dict)
-                        usuario.id = usuario_data['_id']
+                        usuario = Usuario.desde_documento(usuario_data)
             except:
                 pass
 
@@ -226,12 +222,12 @@ def obtener_siguiente_leccion(request):
 
 @api_view(['POST'])
 @require_auth
-@rate_limit_leccion  # SEGURIDAD: 20 lecciones por hora por usuario (prevenir farming de tomins)
+@rate_limit_leccion  # SEGURIDAD: 20 lecciones por hora por usuario
 def completar_leccion(request, leccion_id):
     """
     POST /api/lecciones/:id/completar/
 
-    Marca una lección como completada y otorga la recompensa de tomins.
+    Marca una lección como completada y la cuenta para el hábito de lecciones de hoy.
     Actualiza leccionActual a la siguiente lección.
 
     Requiere autenticación.
@@ -285,27 +281,12 @@ def completar_leccion(request, leccion_id):
                 'error': 'Ya completaste esta lección'
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        # Obtener recompensa
-        tomins_recompensa = leccion_data.get('tominsAlCompletar', 5)
+        usuario.completar_leccion(leccion_id)
 
-        # Actualizar usuario (el método ya maneja tomins y avance de lección)
-        usuario.completar_leccion(leccion_id, tomins_recompensa)
-
-        # === SISTEMA DE PROGRESO ===
         # La lección cuenta para el hábito de lecciones; la racha avanza
         # solo cuando todos los hábitos de hoy están hechos.
         racha = Racha.de_usuario(str(usuario.id))
         PlanHabitos.de_usuario(str(usuario.id)).sumar_leccion(racha)
-
-        # Registrar actividad del día
-        racha.registrar_actividad(
-            lecciones_completadas=1,
-            tomins_ganados=tomins_recompensa,
-            tiempo_estudio=10  # Estimado: 10 minutos por lección
-        )
-
-        # Verificar logros automáticos
-        logros_nuevos = racha.verificar_logros_automaticos()
 
         # === COMPLETAR NIVEL AUTOMÁTICAMENTE ===
         # Verificar si el usuario completó todas las lecciones del nivel actual
@@ -331,13 +312,7 @@ def completar_leccion(request, leccion_id):
             nivel_completado = True
 
         # Serializar resultado
-        return Response(serializar_resultado_completar(
-            usuario=usuario,
-            racha_actual=racha.rachaActual,
-            racha_maxima=racha.rachaMaxima,
-            logros_nuevos=logros_nuevos,
-            tomins_ganados=tomins_recompensa
-        ))
+        return Response(serializar_resultado_completar(nivel_completado))
 
     except ValueError as e:
         # Errores de validación - seguros de mostrar
@@ -369,7 +344,6 @@ def crear_leccion(request):
         - tema: Tema de la lección
         - dificultad: principiante, intermedio o avanzado
         - contenido: Descripción del contenido
-        - tominsAlCompletar: Tomins de recompensa (default: 5)
         - palabras: Array de {palabra_nahuatl, español, audio (opcional)}
 
     SEGURIDAD: Requiere rol 'admin' o 'profesor'.
@@ -403,7 +377,6 @@ def crear_leccion(request):
             tema=data['tema'],
             dificultad=data['dificultad'],
             contenido=data['contenido'],
-            tominsAlCompletar=data.get('tominsAlCompletar', 5),
             nivel_id=data.get('nivel_id', 1)  # Default nivel 1
         )
 
@@ -451,7 +424,6 @@ def actualizar_leccion(request, leccion_id):
         - tema
         - dificultad
         - contenido
-        - tominsAlCompletar
         - palabras
 
     SEGURIDAD: Requiere rol 'admin' o 'profesor'.
@@ -497,8 +469,6 @@ def actualizar_leccion(request, leccion_id):
         if 'contenido' in data:
             actualizacion['contenido'] = data['contenido']
 
-        if 'tominsAlCompletar' in data:
-            actualizacion['tominsAlCompletar'] = int(data['tominsAlCompletar'])
 
         if 'nivel_id' in data:
             actualizacion['nivel_id'] = int(data['nivel_id'])
@@ -536,93 +506,6 @@ def actualizar_leccion(request, leccion_id):
             'status': 'error',
             'message': f'Error al actualizar lección: {str(e)}'
         }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-
-@api_view(['POST'])
-@require_auth
-@rate_limit_leccion  # SEGURIDAD: 20 intentos por hora por usuario
-def fallar_leccion(request, leccion_id):
-    """
-    POST /api/lecciones/:id/fallar/
-
-    Registra que el usuario falló un intento de lección.
-    Consume una vida del usuario.
-
-    Validaciones:
-    - La lección debe existir
-    - El usuario debe tener vidas disponibles
-
-    Requiere autenticación.
-
-    Returns:
-        {vidasRestantes, mensaje}: Resultado de fallar la lección
-    """
-    try:
-        usuario = request.user
-        db = get_db()
-
-        # Convertir leccion_id a int
-        try:
-            leccion_id = int(leccion_id)
-        except ValueError:
-            return Response({
-                'error': 'ID de lección inválido'
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-        # Verificar que la lección existe
-        leccion_data = db.lecciones.find_one({'_id': leccion_id})
-
-        if not leccion_data:
-            return Response({
-                'error': 'Lección no encontrada'
-            }, status=status.HTTP_404_NOT_FOUND)
-
-        # PROGRESIÓN SECUENCIAL: Verificar que todas las lecciones anteriores estén completadas
-        # Esta validación asegura que el usuario no pueda intentar lecciones bloqueadas
-        if leccion_id > 1:
-            # Verificar TODAS las lecciones anteriores (1, 2, 3, ..., leccion_id-1)
-            lecciones_anteriores = range(1, leccion_id)
-            lecciones_faltantes = [
-                lid for lid in lecciones_anteriores
-                if lid not in usuario.leccionesCompletadas
-            ]
-
-            if lecciones_faltantes:
-                # Calcular cuál es la primera lección sin completar
-                primera_faltante = min(lecciones_faltantes)
-                return Response({
-                    'error': f'Debes completar la lección {primera_faltante} primero',
-                    'leccionBloqueada': leccion_id,
-                    'proximaLeccion': primera_faltante,
-                    'leccionesFaltantes': lecciones_faltantes
-                }, status=status.HTTP_403_FORBIDDEN)
-
-        # Verificar si tiene vidas disponibles (esto regenera automáticamente)
-        if not usuario.tiene_vidas_disponibles():
-            return Response({
-                'error': 'No tienes vidas disponibles. Espera a que se regeneren o cómpralas con tomins.',
-                'vidasRestantes': usuario.vidas
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-        # Usar una vida
-        usuario.usar_vida()
-
-        # Serializar resultado
-        return Response(serializar_resultado_fallar(usuario.vidas))
-
-    except ValueError as e:
-        # Errores de validación - seguros de mostrar
-        return Response({
-            'status': 'error',
-            'message': str(e)
-        }, status=status.HTTP_400_BAD_REQUEST)
-    except Exception as e:
-        # Errores inesperados - NO exponer detalles
-        return manejar_error_seguro(
-            e,
-            'Error al registrar fallo de lección. Por favor intenta nuevamente.',
-            contexto=f'Error en fallar_leccion() - Leccion ID: {leccion_id}'
-        )
 
 
 @api_view(['DELETE'])

@@ -54,9 +54,7 @@ def listar_niveles(request):
                     from apps.autenticacion.models import Usuario
                     usuario_data = db.usuarios.find_one({'_id': ObjectId(payload['user_id'])})
                     if usuario_data:
-                        usuario_dict = {k: v for k, v in usuario_data.items() if k != '_id'}
-                        usuario = Usuario(**usuario_dict)
-                        usuario.id = usuario_data['_id']
+                        usuario = Usuario.desde_documento(usuario_data)
             except:
                 pass  # Si falla, simplemente no hay usuario
 
@@ -114,9 +112,7 @@ def obtener_nivel(request, nivel_id):
                     from apps.autenticacion.models import Usuario
                     usuario_data = db.usuarios.find_one({'_id': ObjectId(payload['user_id'])})
                     if usuario_data:
-                        usuario_dict = {k: v for k, v in usuario_data.items() if k != '_id'}
-                        usuario = Usuario(**usuario_dict)
-                        usuario.id = usuario_data['_id']
+                        usuario = Usuario.desde_documento(usuario_data)
             except:
                 pass
 
@@ -372,9 +368,7 @@ def obtener_lecciones_de_nivel(request, nivel_id):
                     from apps.autenticacion.models import Usuario
                     usuario_data = db.usuarios.find_one({'_id': ObjectId(payload['user_id'])})
                     if usuario_data:
-                        usuario_dict = {k: v for k, v in usuario_data.items() if k != '_id'}
-                        usuario = Usuario(**usuario_dict)
-                        usuario.id = usuario_data['_id']
+                        usuario = Usuario.desde_documento(usuario_data)
             except:
                 pass
 

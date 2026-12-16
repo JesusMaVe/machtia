@@ -3,12 +3,9 @@ export interface User {
   email: string;
   nombre: string;
   rol: "estudiante" | "profesor" | "admin";
-  tomin: number;
-  vidas: number;
   leccionActual: number;
   leccionesCompletadas: number[];
   createdAt: string;
-  ultimaRegeneracionVida?: string;
 }
 
 export interface TokenData {
@@ -22,7 +19,7 @@ export interface AuthResponse {
   status: "success" | "error";
   message: string;
   user: User;
-  token: TokenData;
+  token?: TokenData; // legacy: the token now comes in an httpOnly cookie
 }
 
 export interface LoginCredentials {

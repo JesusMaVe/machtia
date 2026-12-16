@@ -119,16 +119,9 @@ describe("leccionesApi", () => {
 
       expect(resultado).toBeDefined();
       expect(resultado).toHaveProperty("mensaje");
-      expect(resultado).toHaveProperty("tomins");
+      expect(resultado).toHaveProperty("nivelCompletado");
       expect(resultado).toHaveProperty("exito");
       expect(resultado.exito).toBe(true);
-    });
-
-    it("should return tomins gained on completion", async () => {
-      const resultado = await leccionesApi.complete("1");
-
-      expect(resultado.tomins).toBeGreaterThan(0);
-      expect(typeof resultado.tomins).toBe("number");
     });
 
     it("should throw error without authentication", async () => {
@@ -139,30 +132,6 @@ describe("leccionesApi", () => {
 
     it("should throw error for invalid lesson id", async () => {
       await expect(leccionesApi.complete("invalid")).rejects.toThrow();
-    });
-  });
-
-  describe("fail", () => {
-    it("should mark lesson as failed", async () => {
-      const resultado = await leccionesApi.fail("1");
-
-      expect(resultado).toBeDefined();
-      expect(resultado).toHaveProperty("mensaje");
-      expect(resultado).toHaveProperty("vidasRestantes");
-      expect(typeof resultado.vidasRestantes).toBe("number");
-    });
-
-    it("should return remaining vidas", async () => {
-      const resultado = await leccionesApi.fail("1");
-
-      expect(resultado.vidasRestantes).toBeGreaterThanOrEqual(0);
-      expect(resultado.vidasRestantes).toBeLessThanOrEqual(5);
-    });
-
-    it("should throw error without authentication", async () => {
-      sessionStorage.removeItem("token");
-
-      await expect(leccionesApi.fail("1")).rejects.toThrow();
     });
   });
 
@@ -196,7 +165,6 @@ describe("leccionesApi", () => {
       expect(typeof leccionesApi.list).toBe("function");
       expect(typeof leccionesApi.get).toBe("function");
       expect(typeof leccionesApi.complete).toBe("function");
-      expect(typeof leccionesApi.fail).toBe("function");
     });
   });
 });

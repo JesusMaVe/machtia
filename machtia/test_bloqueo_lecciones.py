@@ -56,7 +56,6 @@ def registrar_usuario(session):
         data = response.json()
         # Con cookies httpOnly, no se devuelve token en JSON
         print_success(f"Usuario registrado: {EMAIL}")
-        print_info(f"Vidas iniciales: {data['user']['vidas']}")
         print_info(f"Lección actual: {data['user']['leccionActual']}")
         print_info("Cookie de autenticación establecida automáticamente")
         return True
@@ -132,33 +131,10 @@ def completar_leccion(session, leccion_id):
     if response.status_code == 200:
         data = response.json()
         print_success(f"Lección {leccion_id} completada")
-        print_info(f"Tomins ganados: {data.get('tomins')}")
-        print_info(f"Vidas restantes: {data.get('vidasRestantes')}")
+        print_info(f"Mensaje: {data.get('mensaje')}")
         return True
     else:
         print_error(f"Error al completar lección: {response.text}")
-        return False
-
-
-def intentar_fallar_leccion_bloqueada(session, leccion_id):
-    """Intenta fallar una lección bloqueada (debería fallar)"""
-    print_test(f"INTENTAR FALLAR LECCIÓN {leccion_id} (BLOQUEADA)")
-
-    headers = {'Content-Type': 'application/json'}
-
-    response = session.post(
-        f"{BASE_URL}/lecciones/{leccion_id}/fallar/",
-        headers=headers
-    )
-
-    if response.status_code == 403:
-        data = response.json()
-        print_success("Bloqueo funcionando correctamente")
-        print_info(f"Error recibido: {data.get('error')}")
-        return True
-    else:
-        print_error(f"FALLO DE SEGURIDAD: Se permitió intentar lección bloqueada")
-        print_error(f"Respuesta: {response.text}")
         return False
 
 
@@ -212,11 +188,6 @@ def main():
     # 5. Intentar completar lección 2 (bloqueada) - DEBE FALLAR
     if not intentar_completar_leccion_bloqueada(session, 2):
         print_error("FALLO CRÍTICO: Lección bloqueada fue completada")
-        return
-
-    # 6. Intentar fallar lección 3 (bloqueada) - DEBE FALLAR
-    if not intentar_fallar_leccion_bloqueada(session, 3):
-        print_error("FALLO CRÍTICO: Se pudo intentar lección bloqueada")
         return
 
     # 7. Completar lección 1 (permitido)

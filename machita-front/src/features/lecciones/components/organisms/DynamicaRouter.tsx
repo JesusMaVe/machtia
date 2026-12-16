@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeftIcon, CheckIcon, Cross2Icon } from "@radix-ui/react-icons";
-import { Coins } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import {
   generarOpcionesMultiple,
@@ -19,10 +18,9 @@ import {
 interface DynamicaRouterProps {
   leccion: Leccion;
   onComplete: () => void;
-  onFail: () => void;
 }
 
-export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterProps) {
+export function DynamicaRouter({ leccion, onComplete }: DynamicaRouterProps) {
   const [estado, setEstado] = useState<EstadoPractica>({
     leccionId: leccion.id,
     palabraActual: 0,
@@ -63,8 +61,6 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
 
         if (porcentajeAciertos >= 70) {
           onComplete();
-        } else {
-          onFail();
         }
       } else {
         setEstado({
@@ -74,7 +70,7 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
         });
       }
     },
-    [estado, esFinal, onComplete, onFail]
+    [estado, esFinal, onComplete]
   );
 
   // Manejar el resultado del emparejamiento (puede tener múltiples palabras)
@@ -108,14 +104,12 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
 
         if (porcentajeAciertos >= 70) {
           onComplete();
-        } else {
-          onFail();
         }
       } else {
         setEstado(nuevoEstado);
       }
     },
-    [estado, onComplete, onFail]
+    [estado, onComplete]
   );
 
   // Obtener las palabras para el emparejamiento (3 palabras desde la posición actual)
@@ -147,20 +141,20 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
 
     return (
       <div className="max-w-2xl mx-auto">
-        <Card className="bg-white dark:bg-[#1a1a1a] border-gray-200 dark:border-gray-700 shadow-lg">
+        <Card className="bg-white border-gray-200 shadow-lg">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-6">
               {aprobado ? (
-                <div className="h-20 w-20 rounded-full bg-[#76b57b] dark:bg-purple-600 flex items-center justify-center shadow-sm">
+                <div className="h-20 w-20 rounded-full bg-[#76b57b] flex items-center justify-center shadow-sm">
                   <CheckIcon className="h-10 w-10 text-white" />
                 </div>
               ) : (
-                <div className="h-20 w-20 rounded-full bg-[#d4a574] dark:bg-orange-600 flex items-center justify-center shadow-sm">
+                <div className="h-20 w-20 rounded-full bg-[#d4a574] flex items-center justify-center shadow-sm">
                   <Cross2Icon className="h-10 w-10 text-white" />
                 </div>
               )}
             </div>
-            <CardTitle className="text-2xl text-obsidiana dark:text-white">
+            <CardTitle className="text-2xl text-obsidiana">
               {esModoPractica
                 ? aprobado
                   ? "¡Práctica Completada!"
@@ -169,10 +163,10 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
                   ? "¡Lección Completada!"
                   : "Inténtalo de Nuevo"}
             </CardTitle>
-            <CardDescription className="text-gray-600 dark:text-gray-300">
+            <CardDescription className="text-gray-600">
               {esModoPractica
                 ? aprobado
-                  ? `Modo práctica: "${leccion.titulo}" - Sin vidas ni tomins`
+                  ? `Modo práctica: "${leccion.titulo}"`
                   : "Modo práctica: Necesitas al menos 70% de aciertos"
                 : aprobado
                   ? `Has completado la lección "${leccion.titulo}"`
@@ -182,17 +176,17 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
 
           <CardContent className="space-y-6">
             <div className="grid grid-cols-2 gap-4 text-center">
-              <div className="p-5 bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+              <div className="p-5 bg-white border border-gray-200 rounded-lg shadow-sm">
                 <p
-                  className={`text-4xl font-bold ${aprobado ? "text-[#76b57b] dark:text-purple-400" : "text-gray-400"}`}
+                  className={`text-4xl font-bold ${aprobado ? "text-[#76b57b]" : "text-gray-400"}`}
                 >
                   {estado.respuestasCorrectas}
                 </p>
                 <p className="text-sm text-muted-foreground mt-2">Correctas</p>
               </div>
-              <div className="p-5 bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+              <div className="p-5 bg-white border border-gray-200 rounded-lg shadow-sm">
                 <p
-                  className={`text-4xl font-bold ${!aprobado ? "text-[#d4a574] dark:text-orange-400" : "text-gray-400"}`}
+                  className={`text-4xl font-bold ${!aprobado ? "text-[#d4a574]" : "text-gray-400"}`}
                 >
                   {estado.respuestasIncorrectas}
                 </p>
@@ -201,26 +195,14 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
             </div>
 
             <div className="text-center py-2">
-              <p className="text-5xl font-bold text-obsidiana dark:text-white">
-                {Math.round(porcentajeAciertos)}%
-              </p>
+              <p className="text-5xl font-bold text-obsidiana">{Math.round(porcentajeAciertos)}%</p>
               <p className="text-sm text-muted-foreground mt-2">Porcentaje de aciertos</p>
             </div>
 
-            {aprobado && !esModoPractica && (
-              <div className="text-center p-4 bg-white dark:bg-[#0a0a0a] border-2 border-[#f3b62a] rounded-lg">
-                <p className="text-lg font-semibold text-[#f3b62a] flex items-center justify-center gap-2">
-                  <Coins className="h-5 w-5" />+{leccion.tomins} tomins ganados
-                </p>
-              </div>
-            )}
-
             {esModoPractica && (
-              <div className="text-center p-4 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                <p className="text-sm text-blue-700 dark:text-blue-300">
+              <div className="text-center p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-sm text-blue-700">
                   Modo práctica: Esta lección ya fue completada.
-                  <br />
-                  No ganas tomins ni pierdes vidas al practicar.
                 </p>
               </div>
             )}
@@ -232,22 +214,16 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
                     <Button
                       asChild
                       variant="outline"
-                      className="flex-1 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                      className="flex-1 border-gray-300 hover:bg-gray-50 transition-colors"
                     >
                       <Link to="/aprende">
                         <ArrowLeftIcon className="mr-2 h-4 w-4" />
-                        Volver a Aprende
+                        Volver a Today
                       </Link>
                     </Button>
-                    <Button
-                      asChild
-                      className="flex-1 bg-gradient-jade hover:shadow-jade-glow text-white transition-all duration-300"
-                    >
-                      <Link to="/lecciones">Ver Catálogo</Link>
-                    </Button>
                   </div>
-                  <p className="text-xs text-center text-gray-500 dark:text-gray-400">
-                    Continúa tu aprendizaje o explora más lecciones
+                  <p className="text-xs text-center text-gray-500">
+                    Tu racha avanza cuando completas todos tus hábitos de hoy
                   </p>
                 </>
               ) : (
@@ -255,11 +231,11 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
                   <Button
                     asChild
                     variant="outline"
-                    className="flex-1 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                    className="flex-1 border-gray-300 hover:bg-gray-50 transition-colors"
                   >
                     <Link to="/aprende">
                       <ArrowLeftIcon className="mr-2 h-4 w-4" />
-                      Volver a Aprende
+                      Volver a Today
                     </Link>
                   </Button>
                   <Button
@@ -340,11 +316,11 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Banner de modo práctica */}
       {leccion.completada && (
-        <div className="bg-blue-50 dark:bg-blue-950/20 border-l-4 border-blue-500 p-4 rounded-r-lg">
+        <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
           <div className="flex items-center gap-2">
             <div className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
-            <p className="text-sm font-medium text-blue-700 dark:text-blue-300">
-              Modo Práctica - Esta lección ya fue completada. No ganarás tomins ni perderás vidas.
+            <p className="text-sm font-medium text-blue-700">
+              Modo Práctica - Esta lección ya fue completada.
             </p>
           </div>
         </div>
@@ -354,18 +330,16 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Button asChild variant="ghost" size="sm">
-            <Link to="/lecciones">
+            <Link to="/aprende" aria-label="Volver a Today">
               <ArrowLeftIcon className="h-4 w-4" />
             </Link>
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-obsidiana dark:text-white">
+            <h1 className="text-2xl font-bold text-obsidiana">
               {leccion.titulo}
-              {leccion.completada && (
-                <span className="ml-2 text-sm text-blue-600 dark:text-blue-400">(Práctica)</span>
-              )}
+              {leccion.completada && <span className="ml-2 text-sm text-blue-600">(Práctica)</span>}
             </h1>
-            <p className="text-sm text-gray-600 dark:text-gray-300">{leccion.descripcion}</p>
+            <p className="text-sm text-gray-600">{leccion.descripcion}</p>
           </div>
         </div>
         <NivelDificultadBadge dificultad={leccion.dificultad} />
@@ -373,13 +347,11 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
 
       {/* Progreso y tipo de dinámica */}
       <div className="space-y-2">
-        <div className="flex justify-between text-sm text-gray-600 dark:text-gray-300">
+        <div className="flex justify-between text-sm text-gray-600">
           <span>
             Palabra {estado.palabraActual + 1} de {estado.totalPalabras}
             <span className="mx-2">•</span>
-            <span className="text-[#2db3b6] dark:text-orange-400 font-medium">
-              {getNombreDinamica(dinamicaActual)}
-            </span>
+            <span className="text-[#2db3b6] font-medium">{getNombreDinamica(dinamicaActual)}</span>
           </span>
           <span>{Math.round(progreso)}%</span>
         </div>
@@ -393,11 +365,11 @@ export function DynamicaRouter({ leccion, onComplete, onFail }: DynamicaRouterPr
       {dinamicaActual !== "emparejamiento" && (
         <div className="flex justify-center gap-6 text-sm text-muted-foreground">
           <span className="flex items-center gap-1">
-            <CheckIcon className="h-4 w-4 text-[#76b57b] dark:text-purple-400" />
+            <CheckIcon className="h-4 w-4 text-[#76b57b]" />
             {estado.respuestasCorrectas} correctas
           </span>
           <span className="flex items-center gap-1">
-            <Cross2Icon className="h-4 w-4 text-[#d4a574] dark:text-orange-400" />
+            <Cross2Icon className="h-4 w-4 text-[#d4a574]" />
             {estado.respuestasIncorrectas} incorrectas
           </span>
         </div>
