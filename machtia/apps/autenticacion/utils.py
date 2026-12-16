@@ -166,10 +166,7 @@ def obtener_usuario_desde_token(token: str):
     if not usuario_data:
         return None
 
-    # Reconstruir objeto Usuario
-    usuario_dict = {k: v for k, v in usuario_data.items() if k != '_id'}
-    usuario = Usuario(**usuario_dict)
-    usuario.id = usuario_data['_id']
+    usuario = Usuario.desde_documento(usuario_data)
 
     return usuario
 
@@ -364,17 +361,11 @@ def serializar_usuario(usuario) -> dict:
     Returns:
         dict: Usuario serializado (sin contraseña)
     """
-    # Asegurar que las vidas estén actualizadas antes de serializar
-    if hasattr(usuario, 'regenerar_vidas'):
-        usuario.regenerar_vidas()
-
     return {
         'id': str(usuario.id),
         'email': usuario.email,
         'nombre': usuario.nombre,
         'rol': getattr(usuario, 'rol', 'estudiante'),  # Default a estudiante si no existe
-        'tomin': usuario.tomin,
-        'vidas': usuario.vidas,
         'leccionActual': usuario.leccionActual,
         'leccionesCompletadas': usuario.leccionesCompletadas,
         'createdAt': usuario.createdAt.isoformat() if usuario.createdAt else None

@@ -34,7 +34,6 @@ class Leccion(Document):
         dificultad (str): Nivel de dificultad (principiante, intermedio, avanzado)
         contenido (str): Descripción del contenido de la lección
         palabras (list): Array de objetos Palabra embebidos
-        tominsAlCompletar (int): Cantidad de tomins que se otorgan al completar (fijo: 5)
         nivel_id (int): ID del nivel al que pertenece esta lección
     """
 
@@ -58,7 +57,6 @@ class Leccion(Document):
     palabras = ListField(EmbeddedDocumentField(Palabra), default=list)
 
     # Recompensas
-    tominsAlCompletar = IntField(default=5, min_value=0)
 
     # Configuración de la colección MongoDB
     meta = {

@@ -9,7 +9,6 @@ import {
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/features/auth";
 import { Toaster } from "@/components/ui/sonner";
-import { ThemeProvider } from "@/shared/context";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -25,9 +24,7 @@ export const Route = createRootRoute({
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "Machtia" },
-      // Theme colors
-      { name: "theme-color", content: "#2db3b6" },
-      { name: "theme-color", media: "(prefers-color-scheme: dark)", content: "#0a0a0a" },
+      { name: "theme-color", content: "#dbe9ee" },
       // Prevent automatic detection of phone numbers and addresses
       { name: "format-detection", content: "telephone=no, address=no" },
     ],
@@ -64,12 +61,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <Outlet />
-        <Toaster />
-      </AuthProvider>
-    </ThemeProvider>
+    <AuthProvider>
+      <Outlet />
+      <Toaster />
+    </AuthProvider>
   );
 }
 

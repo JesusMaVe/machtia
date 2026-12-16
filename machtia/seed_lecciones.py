@@ -29,7 +29,6 @@ def crear_lecciones():
             'tema': 'animales',
             'dificultad': 'principiante',
             'contenido': 'Nombres de animales domésticos en náhuatl',
-            'tominsAlCompletar': 10,
             'nivel_id': 1,
             'palabras': [
                 {'palabra_nahuatl': 'Itzcuintli', 'español': 'Perro'},
@@ -45,7 +44,6 @@ def crear_lecciones():
             'tema': 'animales',
             'dificultad': 'principiante',
             'contenido': 'Nombres de animales salvajes en náhuatl',
-            'tominsAlCompletar': 10,
             'nivel_id': 1,
             'palabras': [
                 {'palabra_nahuatl': 'Cuauhtli', 'español': 'Águila'},
@@ -61,7 +59,6 @@ def crear_lecciones():
             'tema': 'animales',
             'dificultad': 'principiante',
             'contenido': 'Nombres de aves y peces en náhuatl',
-            'tominsAlCompletar': 10,
             'nivel_id': 1,
             'palabras': [
                 {'palabra_nahuatl': 'Tototl', 'español': 'Pájaro'},
@@ -79,7 +76,6 @@ def crear_lecciones():
             'tema': 'comida',
             'dificultad': 'intermedio',
             'contenido': 'Vocabulario relacionado con alimentos básicos',
-            'tominsAlCompletar': 15,
             'nivel_id': 2,
             'palabras': [
                 {'palabra_nahuatl': 'Tlaxcalli', 'español': 'Tortilla'},
@@ -95,7 +91,6 @@ def crear_lecciones():
             'tema': 'comida',
             'dificultad': 'intermedio',
             'contenido': 'Nombres de bebidas tradicionales',
-            'tominsAlCompletar': 12,
             'nivel_id': 2,
             'palabras': [
                 {'palabra_nahuatl': 'Atl', 'español': 'Agua'},
@@ -110,7 +105,6 @@ def crear_lecciones():
             'tema': 'comida',
             'dificultad': 'intermedio',
             'contenido': 'Frutas y vegetales en náhuatl',
-            'tominsAlCompletar': 15,
             'nivel_id': 2,
             'palabras': [
                 {'palabra_nahuatl': 'Ahuacatl', 'español': 'Aguacate'},
@@ -128,7 +122,6 @@ def crear_lecciones():
             'tema': 'cosas',
             'dificultad': 'avanzado',
             'contenido': 'Vocabulario de objetos cotidianos del hogar',
-            'tominsAlCompletar': 20,
             'nivel_id': 3,
             'palabras': [
                 {'palabra_nahuatl': 'Calli', 'español': 'Casa'},
@@ -144,7 +137,6 @@ def crear_lecciones():
             'tema': 'cosas',
             'dificultad': 'avanzado',
             'contenido': 'Herramientas y utensilios tradicionales',
-            'tominsAlCompletar': 20,
             'nivel_id': 3,
             'palabras': [
                 {'palabra_nahuatl': 'Tepoztli', 'español': 'Hacha'},
@@ -179,7 +171,6 @@ def crear_lecciones():
             tema=leccion_data['tema'],
             dificultad=leccion_data['dificultad'],
             contenido=leccion_data['contenido'],
-            tominsAlCompletar=leccion_data['tominsAlCompletar'],
             nivel_id=leccion_data.get('nivel_id', 1)  # Por defecto nivel 1
         )
 

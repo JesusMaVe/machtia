@@ -96,8 +96,6 @@ def create_test_user(request):
                 'id': str(usuario.id),
                 'email': usuario.email,
                 'nombre': usuario.nombre,
-                'tomin': usuario.tomin,
-                'vidas': usuario.vidas,
                 'leccionActual': usuario.leccionActual
             }
         }, status=status.HTTP_201_CREATED)
@@ -307,11 +305,7 @@ def login(request):
                 'message': 'Credenciales inválidas'
             }, status=status.HTTP_401_UNAUTHORIZED)
 
-        # Reconstruir objeto Usuario desde los datos de MongoDB
-        # Remover _id para evitar conflicto con el campo id de Mongoengine
-        usuario_dict = {k: v for k, v in usuario_data.items() if k != '_id'}
-        usuario = Usuario(**usuario_dict)
-        usuario.id = usuario_data['_id']
+        usuario = Usuario.desde_documento(usuario_data)
 
         # Verificar contraseña
         if not usuario.check_password(password):

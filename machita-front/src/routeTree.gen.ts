@@ -14,8 +14,6 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppAprendeRouteImport } from './routes/_app/aprende'
-import { Route as AppLeccionesRouteImport } from './routes/_app/lecciones'
-import { Route as AppProgresoRouteImport } from './routes/_app/progreso'
 import { Route as AppLeccionLeccionIdRouteImport } from './routes/_app/leccion.$leccionId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -42,16 +40,6 @@ const AppAprendeRoute = AppAprendeRouteImport.update({
   path: '/aprende',
   getParentRoute: () => AppRoute,
 } as any)
-const AppLeccionesRoute = AppLeccionesRouteImport.update({
-  id: '/lecciones',
-  path: '/lecciones',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProgresoRoute = AppProgresoRouteImport.update({
-  id: '/progreso',
-  path: '/progreso',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppLeccionLeccionIdRoute = AppLeccionLeccionIdRouteImport.update({
   id: '/leccion/$leccionId',
   path: '/leccion/$leccionId',
@@ -63,8 +51,6 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/aprende': typeof AppAprendeRoute
-  '/lecciones': typeof AppLeccionesRoute
-  '/progreso': typeof AppProgresoRoute
   '/leccion/$leccionId': typeof AppLeccionLeccionIdRoute
 }
 export interface FileRoutesByTo {
@@ -72,8 +58,6 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/aprende': typeof AppAprendeRoute
-  '/lecciones': typeof AppLeccionesRoute
-  '/progreso': typeof AppProgresoRoute
   '/leccion/$leccionId': typeof AppLeccionLeccionIdRoute
 }
 export interface FileRoutesById {
@@ -83,29 +67,13 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/_app/aprende': typeof AppAprendeRoute
-  '/_app/lecciones': typeof AppLeccionesRoute
-  '/_app/progreso': typeof AppProgresoRoute
   '/_app/leccion/$leccionId': typeof AppLeccionLeccionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/login'
-    | '/register'
-    | '/aprende'
-    | '/lecciones'
-    | '/progreso'
-    | '/leccion/$leccionId'
+  fullPaths: '/' | '/login' | '/register' | '/aprende' | '/leccion/$leccionId'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/login'
-    | '/register'
-    | '/aprende'
-    | '/lecciones'
-    | '/progreso'
-    | '/leccion/$leccionId'
+  to: '/' | '/login' | '/register' | '/aprende' | '/leccion/$leccionId'
   id:
     | '__root__'
     | '/'
@@ -113,8 +81,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/_app/aprende'
-    | '/_app/lecciones'
-    | '/_app/progreso'
     | '/_app/leccion/$leccionId'
   fileRoutesById: FileRoutesById
 }
@@ -162,20 +128,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAprendeRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/lecciones': {
-      id: '/_app/lecciones'
-      path: '/lecciones'
-      fullPath: '/lecciones'
-      preLoaderRoute: typeof AppLeccionesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/progreso': {
-      id: '/_app/progreso'
-      path: '/progreso'
-      fullPath: '/progreso'
-      preLoaderRoute: typeof AppProgresoRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/leccion/$leccionId': {
       id: '/_app/leccion/$leccionId'
       path: '/leccion/$leccionId'
@@ -188,15 +140,11 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAprendeRoute: typeof AppAprendeRoute
-  AppLeccionesRoute: typeof AppLeccionesRoute
-  AppProgresoRoute: typeof AppProgresoRoute
   AppLeccionLeccionIdRoute: typeof AppLeccionLeccionIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAprendeRoute: AppAprendeRoute,
-  AppLeccionesRoute: AppLeccionesRoute,
-  AppProgresoRoute: AppProgresoRoute,
   AppLeccionLeccionIdRoute: AppLeccionLeccionIdRoute,
 }
 

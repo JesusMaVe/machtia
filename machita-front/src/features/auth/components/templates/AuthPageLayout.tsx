@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Logo } from "@/shared/components/brand/Logo";
 
 const SHELLS = ["Spiral", "Air 7", "Ice 21", "Fire 50", "Galactic 100"];
 
@@ -14,13 +14,7 @@ export function AuthPageLayout({ pitch, title, subtitle, children }: AuthPageLay
   return (
     <div className="font-body flex min-h-screen flex-col gap-6 bg-shell-bg p-4 sm:p-6 lg:flex-row">
       <section className="relative flex min-h-56 flex-col justify-between overflow-clip rounded-[28px] bg-shell-ink p-6 sm:p-10 lg:min-h-0 lg:flex-[1.1]">
-        <Link
-          to="/"
-          className="relative z-10 flex w-fit items-center gap-2.5 rounded-lg no-underline outline-offset-4 focus-visible:outline-2 focus-visible:outline-shell-bg"
-        >
-          <Logo />
-          <span className="font-display text-[28px] leading-8 font-bold tracking-[-0.01em] text-shell-bg">shellingo</span>
-        </Link>
+        <Logo tone="light" />
 
         <img
           src="/images/terrarium-hero.png"
@@ -62,20 +56,5 @@ export function AuthPageLayout({ pitch, title, subtitle, children }: AuthPageLay
         {children}
       </main>
     </div>
-  );
-}
-
-function Logo() {
-  return (
-    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
-      <circle cx="19" cy="19" r="17" fill="#4A6FA5" stroke="#DBE9EE" strokeWidth="3" />
-      <path
-        d="M19 19 m0 -3 a3 3 0 1 1 -3 3 a6 6 0 0 1 6 -6 a9 9 0 0 1 9 9"
-        fill="none"
-        stroke="#DBE9EE"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-    </svg>
   );
 }

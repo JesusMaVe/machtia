@@ -1,17 +1,13 @@
-import type { Hoy } from "@/features/habitos/types";
+import type { Hoy, Racha } from "@/features/habitos/types";
 import type { User } from "@/features/auth/types";
 import type { Leccion } from "@/features/lecciones/types";
 import type { Nivel } from "@/features/niveles/types";
-import type { Racha, Estadisticas, Logro } from "@/features/progreso/types";
-import type { EstadoVidas } from "@/features/vidas/types";
 
 // Mock Users
 export const mockUser: User = {
   id: "user-123",
   email: "test@example.com",
   nombre: "Test User",
-  tomin: 100,
-  vidas: 3,
   leccionesCompletadas: [1, 2],
   leccionActual: 3,
   rol: "estudiante",
@@ -34,7 +30,6 @@ export const mockLeccion: Leccion = {
   descripcion: "Aprende a saludar en náhuatl",
   dificultad: "principiante",
   tema: "conversacion",
-  tomins: 10,
   completada: false,
   bloqueada: false,
   palabras: [
@@ -130,49 +125,6 @@ export const mockRacha: Racha = {
     { id: "cottage", desdeDia: 30, desbloqueada: false },
     { id: "arch", desdeDia: 75, desbloqueada: false },
   ],
-};
-
-export const mockEstadisticas: Estadisticas = {
-  leccionesCompletadas: 15,
-  totalLecciones: 30,
-  tominsAcumulados: 150,
-  tominsGastados: 50,
-  horasEstudio: 2,
-  palabrasAprendidas: 45,
-  nivel: "principiante",
-  progreso: 50,
-};
-
-export const mockLogro: Logro = {
-  id: "logro-1",
-  nombre: "Primera Lección",
-  descripcion: "Completa tu primera lección",
-  icono: "🎯",
-  requisito: "Completar 1 lección",
-  desbloqueado: true,
-  fechaDesbloqueo: new Date().toISOString(),
-};
-
-export const mockLogros: Logro[] = [
-  mockLogro,
-  {
-    ...mockLogro,
-    id: "logro-2",
-    nombre: "Racha de 7 días",
-    descripcion: "Mantén una racha de 7 días consecutivos",
-    icono: "🔥",
-    requisito: "Mantener racha de 7 días",
-    desbloqueado: false,
-    fechaDesbloqueo: undefined,
-  },
-];
-
-// Mock Vidas
-export const mockEstadoVidas: EstadoVidas = {
-  vidasActuales: 3,
-  vidasMaximas: 5,
-  proximaVidaEn: 30,
-  regeneracionActiva: true,
 };
 
 // Mock Auth Responses

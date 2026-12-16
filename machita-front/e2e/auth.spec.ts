@@ -13,15 +13,14 @@ async function register(page: Page, email: string) {
 }
 
 async function logout(page: Page) {
-  await page.getByRole("button", { name: "Profile menu" }).click();
-  await page.getByRole("menuitem", { name: /cerrar sesión/i }).click();
-  await page.waitForURL("**/");
+  await page.getByRole("button", { name: "Log out" }).click();
+  await page.waitForURL("**/login");
 }
 
 test.describe("Authentication", () => {
-  test("landing links to log in and register", async ({ page }) => {
+  test("home sends visitors to log in, which links to register", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: /iniciar sesión/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
     await page.getByRole("link", { name: "Meet your snail" }).click();
     await expect(page.getByRole("heading", { name: "Meet your snail" })).toBeVisible();

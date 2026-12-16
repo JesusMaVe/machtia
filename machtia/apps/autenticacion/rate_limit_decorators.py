@@ -15,7 +15,6 @@ Uso:
 Tipos de rate limits:
     - rate_limit_login: 5 intentos por minuto por IP (login/register)
     - rate_limit_leccion: 20 lecciones por hora por usuario (completar/fallar)
-    - rate_limit_compra: 10 compras por minuto por usuario (vidas/tomins)
     - rate_limit_api: 100 peticiones por minuto por IP (general)
 """
 from functools import wraps
@@ -101,7 +100,7 @@ def rate_limit_leccion(func):
     Decorador de rate limit para endpoints de lecciones (completar/fallar).
 
     Límite: 20 lecciones por hora por usuario autenticado
-    Razón: Prevenir abuso del sistema de progreso y tomins
+    Razón: Prevenir abuso del sistema de progreso
 
     Ejemplo:
         @api_view(['POST'])
@@ -112,34 +111,6 @@ def rate_limit_leccion(func):
     """
     @wraps(func)
     @ratelimit(key='user', rate='20/h', method='POST')
-    def wrapper(request, *args, **kwargs):
-        # Verificar si fue rate limited
-        respuesta_limit = verificar_rate_limit(request)
-        if respuesta_limit:
-            return respuesta_limit
-
-        # Continuar con la función original
-        return func(request, *args, **kwargs)
-
-    return wrapper
-
-
-def rate_limit_compra(func):
-    """
-    Decorador de rate limit para endpoints de compra (vidas/tomins).
-
-    Límite: 10 compras por minuto por usuario
-    Razón: Prevenir exploits de duplicación de recursos
-
-    Ejemplo:
-        @api_view(['POST'])
-        @require_auth
-        @rate_limit_compra
-        def comprar_vida(request):
-            # ... código ...
-    """
-    @wraps(func)
-    @ratelimit(key='user', rate='10/m', method='POST')
     def wrapper(request, *args, **kwargs):
         # Verificar si fue rate limited
         respuesta_limit = verificar_rate_limit(request)

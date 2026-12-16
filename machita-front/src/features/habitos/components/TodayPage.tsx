@@ -38,7 +38,7 @@ export function TodayPage({ hoyInicial, nombre, proximaLeccion }: TodayPageProps
   const fecha = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 
   return (
-    <div className="font-body min-h-full rounded-[28px] bg-shell-bg p-4 text-shell-ink sm:p-6">
+    <div className="min-h-full p-4 text-shell-ink sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-6">
         <p className="text-base leading-5.5 text-shell-muted">
           {fecha} · {saludo()}, {nombre}
@@ -71,23 +71,26 @@ export function TodayPage({ hoyInicial, nombre, proximaLeccion }: TodayPageProps
             </p>
           </div>
 
-          <Link
-            to={proximaLeccion ? "/leccion/$leccionId" : "/lecciones"}
-            params={proximaLeccion ? { leccionId: String(proximaLeccion.id) } : undefined}
-            className="mt-auto flex items-center justify-between rounded-[28px] no-underline border-[3px] border-shell-ink bg-shell-accent px-6.5 py-5.5 shadow-[0_6px_0_#166088] outline-offset-4 focus-visible:outline-2 focus-visible:outline-shell-ink"
-          >
-            <span className="flex flex-col">
-              <span className="font-display text-[22px] leading-7 font-bold text-shell-bg">
-                {proximaLeccion ? "Start lesson" : "Browse lessons"}
+          {proximaLeccion ? (
+            <Link
+              to="/leccion/$leccionId"
+              params={{ leccionId: String(proximaLeccion.id) }}
+              className="mt-auto flex items-center justify-between rounded-[28px] border-[3px] border-shell-ink bg-shell-accent px-6.5 py-5.5 no-underline shadow-[0_6px_0_#166088] outline-offset-4 focus-visible:outline-2 focus-visible:outline-shell-ink"
+            >
+              <span className="flex flex-col">
+                <span className="font-display text-[22px] leading-7 font-bold text-shell-bg">Start lesson</span>
+                <span className="text-sm leading-5 text-shell-bg">{proximaLeccion.titulo}</span>
               </span>
-              <span className="text-sm leading-5 text-shell-bg">
-                {pendientes > 0 ? "Finish your habits to keep your streak" : "Keep learning"}
+              <span className="grid size-13 place-items-center rounded-full bg-shell-bg">
+                <ArrowRightIcon aria-hidden="true" className="size-6 text-shell-ink" />
               </span>
-            </span>
-            <span className="grid size-13 place-items-center rounded-full bg-shell-bg">
-              <ArrowRightIcon aria-hidden="true" className="size-6 text-shell-ink" />
-            </span>
-          </Link>
+            </Link>
+          ) : (
+            <p className="mt-auto rounded-[28px] border-[3px] border-dashed border-shell-muted px-6.5 py-5.5 text-shell-muted">
+              <span className="block font-display text-[22px] leading-7 font-bold">All lessons done</span>
+              <span className="text-sm leading-5">New lessons are on their way.</span>
+            </p>
+          )}
         </div>
       </div>
     </div>

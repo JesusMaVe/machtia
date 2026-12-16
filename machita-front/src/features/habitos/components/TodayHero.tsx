@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { SHELL_THEMES } from "@/features/snail/shellThemes";
-import type { Racha } from "@/features/progreso/types";
+import type { Racha } from "../types";
 
 const SnailScene = lazy(() => import("@/features/snail/SnailScene").then((m) => ({ default: m.SnailScene })));
 

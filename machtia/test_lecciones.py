@@ -73,7 +73,6 @@ def test_2_crear_leccion():
         'tema': 'saludos',
         'dificultad': 'principiante',
         'contenido': 'Aprende los saludos básicos en náhuatl',
-        'tominsAlCompletar': 10,
         'nivel_id': 1,  # Agregado campo nivel_id
         'palabras': [
             {
@@ -233,9 +232,7 @@ def test_7_completar_leccion():
 
         if response.status_code == 200:
             result = response.json()
-            tomins = result.get('tominsGanados')
-            total = result.get('tominsTotal')
-            print_test('Completar lección', True, f'+{tomins} tomins (total: {total})')
+            print_test('Completar lección', True, result.get('mensaje', ''))
             return True
         else:
             print_test('Completar lección', False, f'Status: {response.status_code} - {response.text}')
@@ -258,7 +255,6 @@ def test_8_actualizar_leccion():
     headers = {'Authorization': f'Bearer {token}'}
     data = {
         'nombre': 'Lección Actualizada: Saludos Básicos',
-        'tominsAlCompletar': 15
     }
 
     try:

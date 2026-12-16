@@ -78,8 +78,6 @@ def test_create_user():
         print(f"   ID: {usuario.id}")
         print(f"   Email: {usuario.email}")
         print(f"   Nombre: {usuario.nombre}")
-        print(f"   Tomins: {usuario.tomin}")
-        print(f"   Vidas: {usuario.vidas}")
         print(f"   Lección actual: {usuario.leccionActual}")
 
         # Verificar password
@@ -108,7 +106,7 @@ def test_list_users():
 
         for usuario in usuarios:
             print(f"\n   • {usuario.nombre} ({usuario.email})")
-            print(f"     Tomins: {usuario.tomin} | Vidas: {usuario.vidas} | Lección: {usuario.leccionActual}")
+            print(f"     Lección: {usuario.leccionActual}")
 
         return True
     except Exception as e:
@@ -132,8 +130,7 @@ def test_create_leccion():
             nombre="Lección de Prueba: Saludos",
             tema="saludos",
             dificultad="principiante",
-            contenido="Aprende a saludar en náhuatl",
-            tominsAlCompletar=5
+            contenido="Aprende a saludar en náhuatl"
         )
 
         # Agregar palabras
@@ -147,7 +144,6 @@ def test_create_leccion():
         print(f"   Tema: {leccion.tema}")
         print(f"   Dificultad: {leccion.dificultad}")
         print(f"   Palabras: {leccion.cantidad_palabras()}")
-        print(f"   Tomins al completar: {leccion.tominsAlCompletar}")
 
         print("\n   Palabras en la lección:")
         for palabra in leccion.palabras:
@@ -174,7 +170,7 @@ def test_list_lecciones():
         for leccion in lecciones:
             print(f"\n   • Lección {leccion._id}: {leccion.nombre}")
             print(f"     Tema: {leccion.tema} | Dificultad: {leccion.dificultad}")
-            print(f"     Palabras: {leccion.cantidad_palabras()} | Tomins: {leccion.tominsAlCompletar}")
+            print(f"     Palabras: {leccion.cantidad_palabras()}")
 
         return True
     except Exception as e:

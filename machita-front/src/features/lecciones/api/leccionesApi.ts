@@ -46,10 +46,4 @@ export const leccionesApi = {
       method: "POST",
     });
   },
-
-  fail: async (id: string): Promise<{ vidasRestantes: number; mensaje: string }> => {
-    return fetchAPI(`/lecciones/${id}/fallar/`, {
-      method: "POST",
-    });
-  },
 };

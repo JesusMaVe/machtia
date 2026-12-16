@@ -58,8 +58,6 @@ INSTALLED_APPS = [
     'apps.autenticacion',
     'apps.lecciones',
     'apps.progreso',
-    'apps.vidas',
-    'apps.tienda',
 ]
 
 MIDDLEWARE = [
