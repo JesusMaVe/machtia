@@ -160,6 +160,31 @@ describe("TodayPage", () => {
     expect(screen.getByRole("button", { name: "Save habits" })).toBeInTheDocument();
   });
 
+  it("moves focus into the editor and back to Edit on cancel", async () => {
+    const user = userEvent.setup();
+    renderToday();
+    await user.click(await screen.findByRole("button", { name: "Edit habits" }));
+    expect(screen.getByRole("textbox", { name: "Habit 1 name" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Edit habits" })).toHaveFocus();
+  });
+
+  it("focuses the new habit's name when one is added", async () => {
+    const user = userEvent.setup();
+    renderToday();
+    await user.click(await screen.findByRole("button", { name: "Edit habits" }));
+    await user.click(screen.getByRole("button", { name: "Add habit" }));
+    expect(screen.getByRole("textbox", { name: "Habit 4 name" })).toHaveFocus();
+  });
+
+  it("returns focus to Edit after saving", async () => {
+    const user = userEvent.setup();
+    renderToday();
+    await user.click(await screen.findByRole("button", { name: "Edit habits" }));
+    await user.click(screen.getByRole("button", { name: "Save habits" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Edit habits" })).toHaveFocus());
+  });
+
   it("cancel discards edits", async () => {
     const user = userEvent.setup();
     renderToday();

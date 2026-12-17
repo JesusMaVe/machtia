@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@ui-sdk/react/button";
 import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
@@ -21,6 +21,20 @@ interface HabitsCardProps {
 
 export function HabitsCard({ habitos, semana, proximaLeccion, onMarcar, onGuardar }: HabitsCardProps) {
   const [editando, setEditando] = useState(false);
+  const editarRef = useRef<HTMLButtonElement>(null);
+  const cerroEditor = useRef(false);
+  const cerrarEditor = () => {
+    cerroEditor.current = true;
+    setEditando(false);
+  };
+
+  // The Edit button unmounts while editing; give focus back to it when the editor closes
+  useEffect(() => {
+    if (!editando && cerroEditor.current) {
+      cerroEditor.current = false;
+      editarRef.current?.focus();
+    }
+  }, [editando]);
   const hechos = habitos.filter((h) => h.hecho).length;
 
   return (
@@ -33,6 +47,7 @@ export function HabitsCard({ habitos, semana, proximaLeccion, onMarcar, onGuarda
           <p className="font-display text-base leading-5 font-semibold text-shell-muted">
             {hechos} of {habitos.length} ·{" "}
             <Button
+              ref={editarRef}
               onClick={() => setEditando(true)}
               aria-label="Edit habits"
               className="cursor-pointer text-shell-ink underline underline-offset-2"
@@ -46,10 +61,10 @@ export function HabitsCard({ habitos, semana, proximaLeccion, onMarcar, onGuarda
       {editando ? (
         <HabitsEditor
           habitos={habitos}
-          onCancel={() => setEditando(false)}
+          onCancel={cerrarEditor}
           onSave={async (lista) => {
             await onGuardar(lista);
-            setEditando(false);
+            cerrarEditor();
           }}
         />
       ) : (
@@ -171,6 +186,8 @@ function HabitsEditor({
                   maxLength={60}
                   required
                   placeholder="Habit name"
+                  // First field on open, and each newly added habit (new rows have no id yet)
+                  autoFocus={i === 0 || !h.id}
                   onValueChange={(titulo) => cambiar(h.clave, { titulo })}
                   className={inputClass}
                 />
@@ -217,7 +234,7 @@ function HabitsEditor({
       )}
 
       {error && (
-        <p role="alert" className="font-body text-sm text-red-800">
+        <p role="alert" className="font-body text-sm text-shell-error">
           {error}
         </p>
       )}
