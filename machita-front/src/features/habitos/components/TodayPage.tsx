@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -17,16 +17,23 @@ interface TodayPageProps {
 
 export function TodayPage({ hoyInicial, nombre, proximaLeccion }: TodayPageProps) {
   const [hoy, setHoy] = useState(hoyInicial);
+  const ultimaPeticion = useRef(0);
   const { racha, habitos, semana } = hoy;
   const pendientes = habitos.filter((h) => !h.hecho).length;
 
   const marcar = async (id: string, hecho: boolean) => {
-    const antes = hoy;
-    setHoy({ ...hoy, habitos: habitos.map((h) => (h.id === id ? { ...h, hecho } : h)) });
+    const conHabito = (valor: boolean) => (prev: Hoy) => ({
+      ...prev,
+      habitos: prev.habitos.map((h) => (h.id === id ? { ...h, hecho: valor } : h)),
+    });
+    const peticion = ++ultimaPeticion.current;
+    setHoy(conHabito(hecho));
     try {
-      setHoy(await habitosApi.marcar(id, hecho));
+      const respuesta = await habitosApi.marcar(id, hecho);
+      // An older reply that lands late would undo newer optimistic toggles
+      if (peticion === ultimaPeticion.current) setHoy(respuesta);
     } catch (e) {
-      setHoy(antes);
+      setHoy(conHabito(!hecho));
       toast.error(mensajeDeError(e));
     }
   };

@@ -68,6 +68,62 @@ describe("TodayPage", () => {
     await waitFor(() => expect(listen).not.toBeChecked());
   });
 
+  it("ignores a stale reply that arrives after a newer toggle", async () => {
+    // Stateful server: each reply is the state at request time; the first reply is held back
+    let estado = structuredClone(mockHoy);
+    let soltarPrimera!: () => void;
+    const primeraRetenida = new Promise<void>((r) => (soltarPrimera = r));
+    let llamadas = 0;
+    server.use(
+      http.post(`${API}/progreso/habitos/:id/marcar/`, async ({ params, request }) => {
+        const { hecho } = (await request.json()) as { hecho: boolean };
+        estado = { ...estado, habitos: estado.habitos.map((h) => (h.id === params.id ? { ...h, hecho } : h)) };
+        const respuesta = structuredClone(estado);
+        if (++llamadas === 1) await primeraRetenida;
+        return HttpResponse.json(respuesta);
+      })
+    );
+    const user = userEvent.setup();
+    renderToday();
+    const listen = await screen.findByRole("checkbox", { name: "Listen for 10 minutes" });
+    const words = screen.getByRole("checkbox", { name: "Learn 5 new words" });
+    await user.click(listen); // reply 1 (held): words still done
+    await user.click(words); // reply 2: words undone
+    await waitFor(() => expect(llamadas).toBe(2));
+    await new Promise((r) => setTimeout(r, 20));
+    soltarPrimera();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(words).not.toBeChecked();
+    expect(listen).toBeChecked();
+  });
+
+  it("rolls back only the habit whose check failed", async () => {
+    let soltarFallo!: () => void;
+    const falloRetenido = new Promise<void>((r) => (soltarFallo = r));
+    server.use(
+      http.post(`${API}/progreso/habitos/:id/marcar/`, async ({ params }) => {
+        if (params.id === "h3") {
+          await falloRetenido;
+          return HttpResponse.json({ error: "nope" }, { status: 500 });
+        }
+        return HttpResponse.json({
+          ...mockHoy,
+          habitos: mockHoy.habitos.map((h) => (h.id === "h1" ? { ...h, hecho: false, hechoA: null } : h)),
+        });
+      })
+    );
+    const user = userEvent.setup();
+    renderToday();
+    const listen = await screen.findByRole("checkbox", { name: "Listen for 10 minutes" });
+    const words = screen.getByRole("checkbox", { name: "Learn 5 new words" });
+    await user.click(listen); // will fail
+    await user.click(words); // succeeds: words undone
+    await waitFor(() => expect(words).not.toBeChecked());
+    soltarFallo();
+    await waitFor(() => expect(listen).not.toBeChecked());
+    expect(words).not.toBeChecked();
+  });
+
   it("does not toggle the lesson habit by hand", async () => {
     const user = userEvent.setup();
     renderToday();
