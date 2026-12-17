@@ -1,3 +1,4 @@
+import type { TarjetaPalabra } from "@/features/diccionario/types";
 import type { Hoy, Racha } from "@/features/habitos/types";
 import type { User } from "@/features/auth/types";
 import type { Leccion } from "@/features/lecciones/types";
@@ -160,4 +161,18 @@ export const mockHoy: Hoy = {
     { fecha: "2026-12-15", estado: "hoy" },
   ],
   leccionesHoy: 0,
+};
+
+export const mockTarjetaPalabra: TarjetaPalabra = {
+  palabra: "coffee",
+  fonetica: "/ˈkɒfi/",
+  audio: "https://api.dictionaryapi.dev/media/pronunciations/en/coffee-us.mp3",
+  audioLicencia: { name: "BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0" },
+  significados: [
+    {
+      categoria: "noun",
+      definiciones: [{ definicion: "A beverage made from roasted coffee beans.", ejemplo: "Would you like a cup of coffee?" }],
+    },
+  ],
+  sinonimos: ["java", "joe"],
 };
