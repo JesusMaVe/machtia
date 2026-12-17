@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'apps.autenticacion',
     'apps.lecciones',
     'apps.progreso',
+    'apps.diccionario',
 ]
 
 MIDDLEWARE = [

@@ -9,6 +9,7 @@ import {
   mockNivel,
   mockRacha,
   mockHoy,
+  mockTarjetaPalabra,
 } from "./data";
 
 // Tests usan variable de entorno o fallback
@@ -230,5 +231,20 @@ export const handlers = [
       ...mockHoy,
       habitos: habitos.map((h, i) => ({ ...h, id: h.id ?? `nuevo-${i}`, hecho: false, hechoA: null })),
     });
+  }),
+
+  // Dictionary endpoint
+  http.get(`${API_BASE_URL}/diccionario/:palabra/`, ({ params }) => {
+    const palabra = decodeURIComponent(String(params.palabra));
+    if (!/^[a-z][a-z'-]{0,39}$/.test(palabra.trim().toLowerCase())) {
+      return HttpResponse.json({ status: "error", message: "Solo se pueden buscar palabras sueltas en inglés" }, { status: 400 });
+    }
+    if (palabra === "latte") {
+      return HttpResponse.json({ status: "error", message: "El diccionario no está disponible, intenta de nuevo" }, { status: 503 });
+    }
+    if (palabra !== "coffee") {
+      return HttpResponse.json({ status: "error", message: "Esa palabra no está en el diccionario" }, { status: 404 });
+    }
+    return HttpResponse.json(mockTarjetaPalabra);
   }),
 ];
