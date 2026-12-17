@@ -117,14 +117,10 @@ describe("authApi", () => {
       await expect(authApi.me()).rejects.toThrow(/no autorizado|Unauthorized/i);
     });
 
-    it("should remove token on 401 response", async () => {
+    it("rejects with a 401 APIError when the session is invalid", async () => {
       saveToken("invalid-token");
 
-      try {
-        await authApi.me();
-      } catch (error) {
-        expect(sessionStorage.getItem("token")).toBeNull();
-      }
+      await expect(authApi.me()).rejects.toMatchObject({ status: 401 });
     });
   });
 

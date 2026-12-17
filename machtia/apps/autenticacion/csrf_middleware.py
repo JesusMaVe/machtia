@@ -34,9 +34,7 @@ class CSRFProtectionMiddleware(MiddlewareMixin):
     METODOS_PROTEGIDOS = ['POST', 'PUT', 'PATCH', 'DELETE']
 
     # Rutas excluidas de protección CSRF (útil para webhooks externos)
-    RUTAS_EXCLUIDAS = [
-        '/api/auth/test-connection/',  # Endpoint de prueba público
-    ]
+    RUTAS_EXCLUIDAS = []
 
     def process_request(self, request):
         """
@@ -105,9 +103,8 @@ class CSRFProtectionMiddleware(MiddlewareMixin):
 
         # Si no hay origen, rechazar (excepto para peticiones locales en desarrollo)
         if not origen:
-            # En desarrollo, permitir peticiones sin Origin (ej: Postman, cURL)
-            if settings.DEBUG:
-                return True
+            # SEGURIDAD: Sin Origin ni Referer no se sabe de dónde viene; se bloquea
+            # también en desarrollo (Postman/cURL: añadir un header Origin permitido)
             return False
 
         # Parsear origen

@@ -131,7 +131,7 @@ describe("AuthContext", () => {
       expect(result.current.isAuthenticated).toBe(false);
     });
 
-    it("should remove token and user on 401 error", async () => {
+    it("has no user when the session is invalid", async () => {
       saveToken("invalid-token");
 
       const { result } = renderHook(() => useAuth(), {
@@ -143,12 +143,12 @@ describe("AuthContext", () => {
       });
 
       expect(result.current.user).toBeNull();
-      expect(sessionStorage.getItem("token")).toBeNull();
+      expect(result.current.isAuthenticated).toBe(false);
     });
   });
 
   describe("login", () => {
-    it("should login user and save token", async () => {
+    it("logs the user in without putting the token in JavaScript storage", async () => {
       const { result } = renderHook(() => useAuth(), {
         wrapper: AuthProvider,
       });
@@ -166,7 +166,8 @@ describe("AuthContext", () => {
 
       expect(result.current.user).toEqual(mockUser);
       expect(result.current.isAuthenticated).toBe(true);
-      expect(sessionStorage.getItem("token")).toBe("mock-jwt-token-123456");
+      // The token travels only in the httpOnly cookie the server sets
+      expect(sessionStorage.getItem("token")).toBeNull();
     });
 
     it("should throw error on invalid credentials", async () => {
@@ -231,7 +232,7 @@ describe("AuthContext", () => {
   });
 
   describe("logout", () => {
-    it("should logout user and remove token", async () => {
+    it("logs the user out", async () => {
       saveToken("mock-jwt-token-123456");
 
       const { result } = renderHook(() => useAuth(), {
@@ -248,7 +249,6 @@ describe("AuthContext", () => {
 
       expect(result.current.user).toBeNull();
       expect(result.current.isAuthenticated).toBe(false);
-      expect(sessionStorage.getItem("token")).toBeNull();
     });
 
     it("should handle logout even when already logged out", async () => {

@@ -43,7 +43,8 @@ export const handlers = [
       return HttpResponse.json(mockLoginResponse);
     }
     // Use 400 for invalid credentials (not 401 which triggers session expired message)
-    return HttpResponse.json({ error: "Invalid credentials" }, { status: 400 });
+    // Same shape as the backend: { status, message }
+    return HttpResponse.json({ status: "error", message: "Invalid credentials" }, { status: 400 });
   }),
 
   http.post(`${API_BASE_URL}/auth/logout`, () => {
