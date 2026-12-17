@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export function WeekStrip({ semana }: { semana: DiaSemana[] }) {
   return (
-    <ol aria-label="Last 7 days" className="flex justify-between pt-1.5">
+    <ol aria-label="Last 7 days" className="flex justify-between border-t border-shell-hairline pt-4">
       {semana.map((dia) => {
         const { inicial, descripcion } = etiquetaDia(dia);
         return (
@@ -13,11 +13,11 @@ export function WeekStrip({ semana }: { semana: DiaSemana[] }) {
               aria-hidden="true"
               data-estado={dia.estado}
               className={cn(
-                "grid size-8.5 place-items-center rounded-full",
-                dia.estado === "hecho" && "bg-shell-ink",
-                dia.estado === "perdido" && "border-2 border-shell-muted/50",
-                dia.estado === "congelado" && "border-2 border-dashed border-shell-accent text-shell-accent",
-                dia.estado === "hoy" && "border-[3px] border-shell-ink bg-shell-bg ring-2 ring-shell-accent"
+                "grid size-8 place-items-center rounded-full",
+                dia.estado === "hecho" && "bg-shell-accent",
+                dia.estado === "perdido" && "bg-shell-surface/60",
+                dia.estado === "congelado" && "bg-shell-bg text-shell-accent ring-1 ring-shell-accent/40",
+                dia.estado === "hoy" && "ring-2 ring-shell-accent ring-offset-2 ring-offset-white"
               )}
             >
               {dia.estado === "congelado" && <SnowflakeIcon className="size-4" />}
@@ -25,8 +25,8 @@ export function WeekStrip({ semana }: { semana: DiaSemana[] }) {
             <span
               aria-hidden="true"
               className={cn(
-                "font-display text-[13px] leading-4 font-semibold",
-                dia.estado === "hoy" ? "text-shell-ink" : "text-shell-muted"
+                "text-xs leading-4 font-medium",
+                dia.estado === "hoy" ? "font-semibold text-shell-ink" : "text-shell-muted"
               )}
             >
               {inicial}

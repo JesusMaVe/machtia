@@ -23,13 +23,13 @@ export function TodayHero({ nombre, racha, pendientes }: TodayHeroProps) {
   return (
     <section
       aria-labelledby="today-title"
-      className="relative flex min-h-[560px] min-w-0 flex-col gap-6 overflow-clip rounded-[28px] bg-shell-ink p-6 sm:p-10 lg:min-h-[776px] lg:grow-[1.35] lg:basis-0"
+      className="relative flex min-h-[560px] min-w-0 flex-col gap-6 overflow-clip rounded-[32px] bg-shell-ink bg-[radial-gradient(120%_80%_at_0%_0%,rgb(74_111_165/0.55),transparent_60%)] p-6 shadow-float sm:p-10 lg:min-h-[776px] lg:grow-[1.35] lg:basis-0"
     >
       <div className="relative z-10 flex max-w-140 flex-col gap-3">
-        <p className="font-display text-sm leading-4.5 font-semibold tracking-[0.12em] text-shell-surface uppercase">
+        <p className="text-[13px] leading-4.5 font-semibold tracking-[0.06em] text-shell-surface/80 uppercase">
           {actual.name} · {dias}-day streak
         </p>
-        <h1 id="today-title" className="font-display text-4xl leading-tight font-bold tracking-[-0.02em] text-shell-bg sm:text-[52px] sm:leading-14.5">
+        <h1 id="today-title" className="text-[34px] leading-[1.1] font-bold tracking-[-0.025em] text-balance text-white sm:text-5xl sm:leading-[1.05]">
           {pendientes > 0
             ? `Slow and steady, ${nombre}. ${pendientes} ${pendientes === 1 ? "habit" : "habits"} to go.`
             : `All done, ${nombre}. Your shell keeps growing.`}
@@ -37,11 +37,11 @@ export function TodayHero({ nombre, racha, pendientes }: TodayHeroProps) {
       </div>
 
       <div className="relative z-10 flex items-center gap-4">
-        <p className="font-display text-[88px] leading-none font-bold tracking-[-0.03em] text-shell-bg">
+        <p className="text-[80px] leading-none font-semibold tracking-[-0.045em] text-white tabular-nums">
           {dias}
-          <span className="text-[32px] tracking-[-0.02em] text-shell-surface"> {dias === 1 ? "day" : "days"}</span>
+          <span className="text-[28px] font-medium tracking-[-0.02em] text-shell-surface/80"> {dias === 1 ? "day" : "days"}</span>
         </p>
-        <p className="max-w-45 font-body text-[15px] leading-5.25 text-shell-surface">
+        <p className="max-w-48 text-[15px] leading-5.25 text-shell-surface/90">
           in a row.{" "}
           {siguiente && caparazon.diasParaSiguiente !== null
             ? `${caparazon.diasParaSiguiente} more and your ${actual.name} becomes the ${siguiente.name}.`
@@ -60,7 +60,7 @@ export function TodayHero({ nombre, racha, pendientes }: TodayHeroProps) {
             className="absolute inset-0"
           />
         </Suspense>
-        <p className="absolute top-4 left-6 z-10 hidden w-50 md:block -rotate-3 rounded-t-[22px] rounded-br-[6px] rounded-bl-[22px] border-[3px] border-shell-surface bg-shell-bg px-4.5 py-3.5 font-display text-base leading-5.5 font-semibold text-shell-ink sm:left-9">
+        <p className="absolute top-4 left-6 z-10 hidden w-52 rounded-[20px] rounded-bl-md bg-white/70 px-4 py-3 text-[15px] leading-5 font-medium text-shell-ink shadow-raised ring-1 ring-white/50 backdrop-blur-xl backdrop-saturate-150 md:block sm:left-9 contrast-more:bg-white contrast-more:ring-shell-ink">
           {pendientes > 0 ? "Nom nom, strawberry. Learn today and my shell keeps growing!" : "Nom nom! Thanks for today. See you tomorrow!"}
         </p>
       </div>

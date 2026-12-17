@@ -45,21 +45,15 @@ export function TodayPage({ hoyInicial, nombre, proximaLeccion }: TodayPageProps
   const fecha = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 
   return (
-    <div className="min-h-full p-4 text-shell-ink sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1 pb-6">
-        <p className="text-base leading-5.5 text-shell-muted">
-          {fecha} · {saludo()}, {nombre}
-        </p>
-        <p className="flex items-center gap-2 rounded-full border-2 border-shell-ink bg-shell-bg px-4 py-2 font-display font-semibold text-shell-ink">
-          <SpiralIcon />
-          {racha.diasActuales}-day streak
-        </p>
-      </div>
+    <div className="min-h-full p-4 text-shell-ink sm:p-6 lg:p-8">
+      <p className="px-1 pb-5 text-[15px] leading-5 text-shell-muted">
+        {fecha} · {saludo()}, {nombre}
+      </p>
 
-      <div className="flex flex-col gap-6 lg:flex-row">
+      <div className="flex flex-col gap-5 lg:flex-row">
         <TodayHero nombre={nombre} racha={racha} pendientes={pendientes} />
 
-        <div className="flex flex-col gap-6 lg:w-100 lg:shrink-0">
+        <div className="flex flex-col gap-5 lg:w-100 lg:shrink-0">
           <HabitsCard
             habitos={habitos}
             semana={semana}
@@ -68,33 +62,37 @@ export function TodayPage({ hoyInicial, nombre, proximaLeccion }: TodayPageProps
             onGuardar={guardar}
           />
 
-          <div className="-rotate-2 self-start rounded-2xl border-2 border-shell-ink bg-shell-surface p-4.5 shadow-[4px_4px_0_#166088]">
-            <p className="flex items-center gap-2 font-display text-base leading-5 font-semibold text-shell-ink">
-              <SnowflakeIcon className="size-5.5 text-shell-ink" />
-              {racha.congeladores} streak {racha.congeladores === 1 ? "freeze" : "freezes"}
-            </p>
-            <p className="mt-2.5 max-w-60 text-[13px] leading-4.5 text-shell-ink">
-              You earn one every 7 days in a row. Miss a day and it keeps your shell safe.
-            </p>
+          <div className="flex items-start gap-3.5 rounded-3xl bg-shell-fill p-5 shadow-card ring-1 ring-shell-hairline">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-shell-bg text-shell-accent">
+              <SnowflakeIcon className="size-4.5" />
+            </span>
+            <div>
+              <p className="text-[15px] leading-5 font-semibold text-shell-ink">
+                {racha.congeladores} streak {racha.congeladores === 1 ? "freeze" : "freezes"}
+              </p>
+              <p className="mt-1 text-[13px] leading-4.5 text-shell-muted">
+                You earn one every 7 days in a row. Miss a day and it keeps your shell safe.
+              </p>
+            </div>
           </div>
 
           {proximaLeccion ? (
             <Link
               to="/leccion/$leccionId"
               params={{ leccionId: String(proximaLeccion.id) }}
-              className="mt-auto flex items-center justify-between rounded-[28px] border-[3px] border-shell-ink bg-shell-accent px-6.5 py-5.5 no-underline shadow-[0_6px_0_#166088] outline-offset-4 focus-visible:outline-2 focus-visible:outline-shell-ink"
+              className="group mt-auto flex items-center justify-between gap-4 rounded-3xl bg-shell-ink px-6 py-5 no-underline shadow-raised outline-offset-4 transition-[transform,box-shadow] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-shell-accent hover:shadow-float motion-safe:active:scale-[0.98] motion-safe:active:duration-100"
             >
-              <span className="flex flex-col">
-                <span className="font-display text-[22px] leading-7 font-bold text-shell-bg">Start lesson</span>
-                <span className="text-sm leading-5 text-shell-bg">{proximaLeccion.titulo}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-xl leading-7 font-semibold tracking-[-0.015em] text-white">Start lesson</span>
+                <span className="truncate text-sm leading-5 text-shell-surface">{proximaLeccion.titulo}</span>
               </span>
-              <span className="grid size-13 place-items-center rounded-full bg-shell-bg">
-                <ArrowRightIcon aria-hidden="true" className="size-6 text-shell-ink" />
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/15 transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-0.5">
+                <ArrowRightIcon aria-hidden="true" className="size-5 text-white" />
               </span>
             </Link>
           ) : (
-            <p className="mt-auto rounded-[28px] border-[3px] border-dashed border-shell-muted px-6.5 py-5.5 text-shell-muted">
-              <span className="block font-display text-[22px] leading-7 font-bold">All lessons done</span>
+            <p className="mt-auto rounded-3xl px-6 py-5 text-shell-muted ring-1 ring-shell-hairline">
+              <span className="block text-xl leading-7 font-semibold tracking-[-0.015em]">All lessons done</span>
               <span className="text-sm leading-5">New lessons are on their way.</span>
             </p>
           )}
@@ -107,18 +105,4 @@ export function TodayPage({ hoyInicial, nombre, proximaLeccion }: TodayPageProps
 function saludo() {
   const hora = new Date().getHours();
   return hora < 12 ? "Good morning" : hora < 19 ? "Good afternoon" : "Good evening";
-}
-
-function SpiralIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4.5">
-      <path
-        d="M12 12a2 2 0 1 1 2-2 4 4 0 1 1-4-4 6 6 0 1 1-6 6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
 }
