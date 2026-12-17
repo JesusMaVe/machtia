@@ -15,8 +15,9 @@ function AppLayout() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-shell-bg">
-        <p className="font-display text-lg font-semibold text-shell-muted">Loading…</p>
+      // Session check is usually instant; a quiet blank page avoids a flash of text before the shell
+      <div role="status" aria-busy="true" className="min-h-screen bg-shell-bg">
+        <span className="sr-only">Loading</span>
       </div>
     );
   }
