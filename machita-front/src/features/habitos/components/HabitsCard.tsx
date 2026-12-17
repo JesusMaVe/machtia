@@ -105,7 +105,7 @@ function HabitRow({
       className={cn(
         "-mx-px flex items-center gap-3.5 rounded-2xl px-2 py-3 select-none",
         habito.tipo === "manual" &&
-          "cursor-pointer transition-[background-color,transform] duration-150 ease-out hover:bg-shell-bg/60 active:bg-shell-bg motion-safe:active:scale-[0.985] motion-safe:active:duration-75"
+          "cursor-pointer transition-[background-color,scale,translate] duration-150 ease-out hover:bg-shell-bg/60 active:bg-shell-bg motion-safe:active:scale-[0.985] motion-safe:active:duration-75"
       )}
     >
       <Checkbox
@@ -120,7 +120,7 @@ function HabitRow({
           habito.tipo === "lecciones" && !habito.hecho && "border-dashed"
         )}
       >
-        <CheckboxIndicator className="grid place-items-center transition-[opacity,transform] duration-300 ease-spring-bounce data-starting-style:opacity-0 motion-safe:data-starting-style:scale-50 data-ending-style:opacity-0 data-ending-style:duration-100 data-ending-style:ease-out">
+        <CheckboxIndicator className="grid place-items-center transition-[opacity,scale,translate] duration-300 ease-spring-bounce data-starting-style:opacity-0 motion-safe:data-starting-style:scale-50 data-ending-style:opacity-0 data-ending-style:duration-100 data-ending-style:ease-out">
           <CheckIcon aria-hidden="true" className="size-4 text-white" strokeWidth={3} />
         </CheckboxIndicator>
       </Checkbox>
@@ -211,7 +211,7 @@ function HabitsEditor({
               aria-label={`Remove habit ${i + 1}`}
               disabled={borrador.length === 1}
               onClick={() => setBorrador((lista) => lista.filter((x) => x.clave !== h.clave))}
-              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-shell-muted transition-[background-color,color,transform] duration-150 ease-out hover:bg-shell-surface/60 hover:text-shell-error motion-safe:active:scale-[0.94] data-disabled:cursor-not-allowed data-disabled:opacity-40 data-disabled:hover:bg-transparent data-disabled:hover:text-shell-muted"
+              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-shell-muted transition-[background-color,color,scale,translate] duration-150 ease-out hover:bg-shell-surface/60 hover:text-shell-error motion-safe:active:scale-[0.94] data-disabled:cursor-not-allowed data-disabled:opacity-40 data-disabled:hover:bg-transparent data-disabled:hover:text-shell-muted"
             >
               <Trash2Icon aria-hidden="true" className="size-4" />
             </Button>
@@ -227,7 +227,7 @@ function HabitsEditor({
               { clave: crypto.randomUUID(), titulo: "", detalle: "", tipo: "manual", meta: 0 },
             ])
           }
-          className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl py-3 font-semibold text-shell-accent ring-1 ring-shell-hairline transition-[background-color,transform] duration-150 ease-out hover:bg-shell-bg/70 motion-safe:active:scale-[0.98]"
+          className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl py-3 font-semibold text-shell-accent ring-1 ring-shell-hairline transition-[background-color,scale,translate] duration-150 ease-out hover:bg-shell-bg/70 motion-safe:active:scale-[0.98]"
         >
           <PlusIcon aria-hidden="true" className="size-4" />
           Add habit
@@ -243,13 +243,13 @@ function HabitsEditor({
       <div className="flex justify-end gap-2">
         <Button
           onClick={onCancel}
-          className="cursor-pointer rounded-full px-4 py-2 font-semibold text-shell-ink transition-[background-color,transform] duration-150 ease-out hover:bg-shell-bg motion-safe:active:scale-[0.97]"
+          className="cursor-pointer rounded-full px-4 py-2 font-semibold text-shell-ink transition-[background-color,scale,translate] duration-150 ease-out hover:bg-shell-bg motion-safe:active:scale-[0.97]"
         >
           Cancel
         </Button>
         <Button
           onClick={guardar}
-          className="cursor-pointer rounded-full bg-shell-ink px-5 py-2 font-semibold text-white shadow-card transition-[transform,opacity] duration-150 ease-out motion-safe:active:scale-[0.97] data-pending:opacity-70 data-pending:active:scale-100"
+          className="cursor-pointer rounded-full bg-shell-ink px-5 py-2 font-semibold text-white shadow-card transition-[scale,translate,opacity] duration-150 ease-out motion-safe:active:scale-[0.97] data-pending:opacity-70 data-pending:active:scale-100"
         >
           Save habits
         </Button>

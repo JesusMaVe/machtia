@@ -103,7 +103,7 @@ function ErrorText({ error }: { error?: string }) {
   return (
     <FieldError
       match
-      className="flex items-center gap-1.5 text-[13px] leading-4.5 font-medium text-shell-error transition-[opacity,transform] duration-200 ease-out starting:opacity-0 motion-safe:starting:-translate-y-0.5"
+      className="flex items-center gap-1.5 text-[13px] leading-4.5 font-medium text-shell-error transition-[opacity,scale,translate] duration-200 ease-out starting:opacity-0 motion-safe:starting:-translate-y-0.5"
     >
       <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
       {error}

@@ -52,7 +52,7 @@ function AppLayout() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-[15px] font-medium text-shell-ink outline-offset-2 transition-[background-color,transform] duration-150 ease-out hover:bg-shell-ink/6 focus-visible:outline-2 focus-visible:outline-shell-accent motion-safe:active:scale-[0.97]"
+            className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-[15px] font-medium text-shell-ink outline-offset-2 transition-[background-color,scale,translate] duration-150 ease-out hover:bg-shell-ink/6 focus-visible:outline-2 focus-visible:outline-shell-accent motion-safe:active:scale-[0.97]"
           >
             <LogOutIcon aria-hidden="true" className="size-4.5 text-shell-muted" />
             Log out

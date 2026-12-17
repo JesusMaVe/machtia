@@ -30,7 +30,7 @@ export function AuthForm({
       {error && (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-2xl bg-shell-error/8 px-4 py-3 text-sm font-medium text-shell-error ring-1 ring-shell-error/20 transition-[opacity,transform] duration-200 ease-out starting:opacity-0 motion-safe:starting:-translate-y-1"
+          className="flex items-start gap-2 rounded-2xl bg-shell-error/8 px-4 py-3 text-sm font-medium text-shell-error ring-1 ring-shell-error/20 transition-[opacity,scale,translate] duration-200 ease-out starting:opacity-0 motion-safe:starting:-translate-y-1"
         >
           <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {error}
@@ -40,7 +40,7 @@ export function AuthForm({
       <button
         type="submit"
         disabled={submitting}
-        className="grid h-13 cursor-pointer place-items-center rounded-2xl bg-shell-ink text-[17px] font-semibold text-white shadow-raised outline-offset-4 transition-[transform,box-shadow,opacity] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-shell-accent enabled:hover:shadow-float motion-safe:enabled:active:scale-[0.98] motion-safe:enabled:active:duration-75 disabled:cursor-default disabled:opacity-80"
+        className="grid h-13 cursor-pointer place-items-center rounded-2xl bg-shell-ink text-[17px] font-semibold text-white shadow-raised outline-offset-4 transition-[scale,translate,box-shadow,opacity] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-shell-accent enabled:hover:shadow-float motion-safe:enabled:active:scale-[0.98] motion-safe:enabled:active:duration-75 disabled:cursor-default disabled:opacity-80"
       >
         {/* Both labels share one grid cell so the button never changes width; blur bridges the swap */}
         <span

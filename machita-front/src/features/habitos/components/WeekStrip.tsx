@@ -26,7 +26,7 @@ export function WeekStrip({ semana, hoyListo }: { semana: DiaSemana[]; hoyListo:
               {dia.estado === "hoy" && (
                 <span
                   className={cn(
-                    "absolute inset-0 rounded-full bg-shell-accent transition-[opacity,transform]",
+                    "absolute inset-0 rounded-full bg-shell-accent transition-[opacity,scale,translate]",
                     listo
                       ? "scale-100 opacity-100 duration-500 ease-spring-bounce"
                       : "opacity-0 duration-200 ease-out motion-safe:scale-50"

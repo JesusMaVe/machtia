@@ -87,7 +87,7 @@ export function TodayPage({ hoyInicial, nombre, proximaLeccion }: TodayPageProps
             <Link
               to="/leccion/$leccionId"
               params={{ leccionId: String(proximaLeccion.id) }}
-              className="group mt-auto flex items-center justify-between gap-4 rounded-3xl bg-shell-ink px-6 py-5 no-underline shadow-raised outline-offset-4 transition-[transform,box-shadow] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-shell-accent hover:shadow-float motion-safe:active:scale-[0.98] motion-safe:active:duration-100"
+              className="group mt-auto flex items-center justify-between gap-4 rounded-3xl bg-shell-ink px-6 py-5 no-underline shadow-raised outline-offset-4 transition-[scale,translate,box-shadow] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-shell-accent hover:shadow-float motion-safe:active:scale-[0.98] motion-safe:active:duration-100"
             >
               <span className="flex min-w-0 flex-col">
                 <span className="text-xl leading-7 font-semibold tracking-[-0.015em] text-white">Start lesson</span>
