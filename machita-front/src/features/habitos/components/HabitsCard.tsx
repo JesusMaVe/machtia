@@ -68,7 +68,7 @@ export function HabitsCard({ habitos, semana, proximaLeccion, onMarcar, onGuarda
           }}
         />
       ) : (
-        <ul className="-mx-2 flex flex-col">
+        <ul className="swap-in -mx-2 flex flex-col">
           {habitos.map((habito) => (
             <li key={habito.id} className="border-shell-hairline [&+&]:border-t">
               <HabitRow habito={habito} proximaLeccion={proximaLeccion} onMarcar={onMarcar} />
@@ -175,7 +175,7 @@ function HabitsEditor({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="swap-in flex flex-col gap-3">
       <ul className="flex flex-col gap-3">
         {borrador.map((h, i) => (
           <li key={h.clave} className="flex items-start gap-2 rounded-2xl bg-shell-bg/70 p-3 ring-1 ring-shell-hairline">

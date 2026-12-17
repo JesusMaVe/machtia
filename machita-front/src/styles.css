@@ -92,6 +92,23 @@ body {
   }
 }
 
+/* Content swaps (headline, editor <-> list): blur bridges old and new into one change */
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+.swap-in {
+  animation: swap-in 220ms var(--ease-out) both;
+}
+
+@keyframes terrarium-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes shell-in {
   from {
     opacity: 0;
