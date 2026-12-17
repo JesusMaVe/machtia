@@ -124,6 +124,36 @@ describe("TodayPage", () => {
     expect(words).not.toBeChecked();
   });
 
+  it("marks today as done in the week once every habit is checked", async () => {
+    server.use(
+      http.post(`${API}/progreso/habitos/:id/marcar/`, () =>
+        HttpResponse.json({ ...mockHoy, habitos: mockHoy.habitos.map((h) => ({ ...h, hecho: true })) })
+      )
+    );
+    const user = userEvent.setup();
+    renderToday();
+    const semana = await screen.findByRole("list", { name: "Last 7 days" });
+    expect(within(semana).getByLabelText("Tuesday: today")).toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "Listen for 10 minutes" }));
+    expect(await within(semana).findByLabelText("Tuesday: today, all habits done")).toBeInTheDocument();
+  });
+
+  it("taps once on devices with haptics when the last habit is checked", async () => {
+    const vibrate = vi.fn(() => true);
+    Object.defineProperty(navigator, "vibrate", { value: vibrate, configurable: true });
+    server.use(
+      http.post(`${API}/progreso/habitos/:id/marcar/`, () =>
+        HttpResponse.json({ ...mockHoy, habitos: mockHoy.habitos.map((h) => ({ ...h, hecho: true })) })
+      )
+    );
+    const user = userEvent.setup();
+    renderToday();
+    await user.click(await screen.findByRole("checkbox", { name: "Listen for 10 minutes" }));
+    await screen.findByRole("heading", { name: /All done/ });
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    Reflect.deleteProperty(navigator, "vibrate");
+  });
+
   it("does not toggle the lesson habit by hand", async () => {
     const user = userEvent.setup();
     renderToday();

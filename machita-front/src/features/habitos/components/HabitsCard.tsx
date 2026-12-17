@@ -77,7 +77,7 @@ export function HabitsCard({ habitos, semana, proximaLeccion, onMarcar, onGuarda
         </ul>
       )}
 
-      <WeekStrip semana={semana} />
+      <WeekStrip semana={semana} hoyListo={hechos === habitos.length} />
     </section>
   );
 }

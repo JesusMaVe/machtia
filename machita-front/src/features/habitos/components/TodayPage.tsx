@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -20,6 +20,13 @@ export function TodayPage({ hoyInicial, nombre, proximaLeccion }: TodayPageProps
   const ultimaPeticion = useRef(0);
   const { racha, habitos, semana } = hoy;
   const pendientes = habitos.filter((h) => !h.hecho).length;
+  const pendientesAntes = useRef(pendientes);
+
+  // One short tap, only on the transition to "all done", in step with the week dot filling
+  useEffect(() => {
+    if (pendientesAntes.current > 0 && pendientes === 0) navigator.vibrate?.(12);
+    pendientesAntes.current = pendientes;
+  }, [pendientes]);
 
   const marcar = async (id: string, hecho: boolean) => {
     const conHabito = (valor: boolean) => (prev: Hoy) => ({

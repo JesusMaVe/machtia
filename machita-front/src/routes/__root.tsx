@@ -71,26 +71,34 @@ function RootComponent() {
 function RootError({ error }: ErrorComponentProps) {
   const err = error instanceof Error ? error : new Error(String(error));
   return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1>Error</h1>
-      <p>{err.message || "Ocurrió un error inesperado."}</p>
+    <StatusPage title="Something went wrong" message="Your streak is safe. Try again in a moment.">
       {import.meta.env.DEV && err.stack && (
-        <pre className="w-full p-4 overflow-x-auto">
+        <pre className="mt-6 max-h-64 w-full overflow-auto rounded-2xl bg-white/70 p-4 text-left text-xs text-shell-muted ring-1 ring-shell-hairline">
           <code>{err.stack}</code>
         </pre>
       )}
-    </main>
+    </StatusPage>
   );
 }
 
 function NotFound() {
+  return <StatusPage title="This page wandered off" message="Snails are slow, but not this lost. Let's get you back." />;
+}
+
+function StatusPage({ title, message, children }: { title: string; message: string; children?: React.ReactNode }) {
   return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1>404</h1>
-      <p>La página solicitada no existe.</p>
-      <Link to="/" className="underline">
-        Volver al inicio
-      </Link>
+    <main className="font-body grid min-h-screen place-items-center bg-shell-bg p-6 text-center">
+      <div className="swap-in flex max-w-md flex-col items-center">
+        <h1 className="text-[34px] leading-10 font-bold text-shell-ink">{title}</h1>
+        <p className="mt-2 text-[17px] leading-6 text-shell-muted">{message}</p>
+        <Link
+          to="/"
+          className="mt-8 rounded-2xl bg-shell-ink px-6 py-3 text-[17px] font-semibold text-white no-underline shadow-raised outline-offset-4 transition-transform duration-150 ease-out focus-visible:outline-2 focus-visible:outline-shell-accent motion-safe:active:scale-[0.97]"
+        >
+          Go home
+        </Link>
+        {children}
+      </div>
     </main>
   );
 }
