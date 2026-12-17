@@ -408,35 +408,30 @@ def logout(request):
         JSON confirmando el logout
     """
     try:
-        # Obtener el token del header
-        from .utils import extraer_token_de_header, decodificar_token
+        from .utils import extraer_token_de_request, verificar_token
         from .blacklist_models import TokenBlacklist
         from datetime import datetime
 
-        token = extraer_token_de_header(request)
-
-        if token:
+        # SEGURIDAD: Revocar ambos tokens. El navegador los manda en cookies
+        # httpOnly; el header Authorization queda como respaldo para el access.
+        candidatos = [
+            (extraer_token_de_request(request), 'access'),
+            (request.COOKIES.get('refresh_token'), 'refresh'),
+        ]
+        for token, tipo in candidatos:
+            if not token:
+                continue
             try:
-                # Decodificar token para obtener jti y exp
-                payload = decodificar_token(token)
-                jti = payload.get('jti')
-                user_id = payload.get('user_id')
-                exp_timestamp = payload.get('exp')
-
-                # Convertir timestamp a datetime
-                expira_en = datetime.utcfromtimestamp(exp_timestamp)
-
-                # SEGURIDAD: Agregar token a la blacklist
-                if jti:
+                payload = verificar_token(token, tipo=tipo)
+                if payload.get('jti'):
                     TokenBlacklist.agregar_token(
-                        jti=jti,
-                        usuario_id=user_id,
-                        expira_en=expira_en,
+                        jti=payload['jti'],
+                        usuario_id=payload.get('user_id'),
+                        expira_en=datetime.utcfromtimestamp(payload['exp']),
                         razon='logout'
                     )
             except Exception:
-                # Si hay error al procesar el token, continuar con logout
-                # (no queremos bloquear logout por error en blacklist)
+                # Un token ya inválido no debe bloquear el logout
                 pass
 
         # SEGURIDAD: Eliminar cookies httpOnly
@@ -476,11 +471,12 @@ def refresh_token(request):
         JSON con nuevo access_token (refresh_token se mantiene igual)
     """
     try:
-        from .utils import decodificar_token, generar_token
-        from .blacklist_models import TokenBlacklist
-        from datetime import datetime
+        from .utils import verificar_token, generar_token
+        from django.conf import settings
 
-        refresh_token_str = request.data.get('refresh_token')
+        # SEGURIDAD: El navegador manda el refresh token en su cookie httpOnly;
+        # el body queda como respaldo para clientes sin cookies.
+        refresh_token_str = request.COOKIES.get('refresh_token') or request.data.get('refresh_token')
 
         if not refresh_token_str:
             return Response({
@@ -489,16 +485,8 @@ def refresh_token(request):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            # Decodificar y validar refresh token
-            payload = decodificar_token(refresh_token_str)
-
-            # SEGURIDAD: Validar que sea un refresh token (no un access token)
-            token_type = payload.get('token_type')
-            if token_type != 'refresh':
-                return Response({
-                    'status': 'error',
-                    'message': 'Token inválido. Se requiere un refresh token.'
-                }, status=status.HTTP_401_UNAUTHORIZED)
+            # SEGURIDAD: Solo un refresh token vigente y no revocado sirve aquí
+            payload = verificar_token(refresh_token_str, tipo='refresh')
 
             # Obtener user_id del payload
             user_id = payload.get('user_id')
@@ -522,14 +510,22 @@ def refresh_token(request):
                 severity='INFO'
             )
 
-            return Response({
+            # SEGURIDAD: El nuevo access token va en cookie httpOnly, no en el body
+            response = Response({
                 'status': 'success',
                 'message': 'Access token renovado exitosamente',
-                'access_token': tokens['access_token'],
-                'token_type': 'Bearer',
                 'access_token_expires_in': tokens['access_token_expires_in']
-                # NO retornamos nuevo refresh_token - se reutiliza el existente
             }, status=status.HTTP_200_OK)
+            response.set_cookie(
+                key='access_token',
+                value=tokens['access_token'],
+                httponly=True,
+                secure=not settings.DEBUG,
+                samesite='Lax',
+                max_age=tokens['access_token_expires_in'],
+                path='/',
+            )
+            return response
 
         except jwt.ExpiredSignatureError:
             # Refresh token expirado - usuario debe volver a autenticarse

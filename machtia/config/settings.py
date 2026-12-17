@@ -35,7 +35,12 @@ if not SECRET_KEY or SECRET_KEY == 'django-insecure-k#at8^gnm@h96kpeozb==f0&a@5f
     )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DEBUG', 'True') == 'True'
+def _leer_debug(valor):
+    # SEGURIDAD: Sin DEBUG definido se asume producción (cookies secure, CSRF estricto)
+    return valor == 'True'
+
+
+DEBUG = _leer_debug(os.getenv('DEBUG'))
 
 # Hosts permitidos (previene Host Header Injection)
 # Usar variable de entorno, con fallback para desarrollo

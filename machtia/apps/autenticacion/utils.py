@@ -81,7 +81,7 @@ def generar_token(usuario_id: str) -> dict:
     }
 
 
-def verificar_token(token: str) -> dict:
+def verificar_token(token: str, tipo: str = 'access') -> dict:
     """
     Verifica y decodifica un token JWT, validando contra blacklist.
 
@@ -90,6 +90,8 @@ def verificar_token(token: str) -> dict:
 
     Args:
         token (str): Token JWT a verificar
+        tipo (str): 'access' (por defecto) o 'refresh'. Un refresh token de 7 días
+            nunca debe servir para entrar a un endpoint protegido.
 
     Returns:
         dict: Payload del token si es válido y no está revocado
@@ -105,6 +107,10 @@ def verificar_token(token: str) -> dict:
             settings.JWT_SECRET,
             algorithms=[settings.JWT_ALGORITHM]
         )
+
+        # SEGURIDAD: Cada token sirve solo para su propósito
+        if payload.get('token_type') != tipo:
+            raise jwt.InvalidTokenError('Tipo de token incorrecto')
 
         # SEGURIDAD: Verificar si el token está en la blacklist
         jti = payload.get('jti')
