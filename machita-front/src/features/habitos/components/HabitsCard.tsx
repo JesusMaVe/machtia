@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@ui-sdk/react/button";
 import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
@@ -21,21 +21,36 @@ interface HabitsCardProps {
 
 export function HabitsCard({ habitos, semana, proximaLeccion, onMarcar, onGuardar }: HabitsCardProps) {
   const [editando, setEditando] = useState(false);
+  const editarRef = useRef<HTMLButtonElement>(null);
+  const cerroEditor = useRef(false);
+  const cerrarEditor = () => {
+    cerroEditor.current = true;
+    setEditando(false);
+  };
+
+  // The Edit button unmounts while editing; give focus back to it when the editor closes
+  useEffect(() => {
+    if (!editando && cerroEditor.current) {
+      cerroEditor.current = false;
+      editarRef.current?.focus();
+    }
+  }, [editando]);
   const hechos = habitos.filter((h) => h.hecho).length;
 
   return (
-    <section aria-labelledby="habits-title" className="flex flex-col gap-3.5 rounded-[28px] bg-shell-surface p-6">
+    <section aria-labelledby="habits-title" className="flex flex-col gap-4 rounded-3xl bg-shell-fill p-5 shadow-card ring-1 ring-shell-hairline sm:p-6">
       <div className="flex items-baseline justify-between">
-        <h2 id="habits-title" className="font-display text-2xl leading-7.5 font-semibold text-shell-ink">
+        <h2 id="habits-title" className="text-[22px] leading-7 font-bold text-shell-ink">
           Today's habits
         </h2>
         {!editando && (
-          <p className="font-display text-base leading-5 font-semibold text-shell-muted">
+          <p className="text-[15px] leading-5 text-shell-muted tabular-nums">
             {hechos} of {habitos.length} ·{" "}
             <Button
+              ref={editarRef}
               onClick={() => setEditando(true)}
               aria-label="Edit habits"
-              className="cursor-pointer text-shell-ink underline underline-offset-2"
+              className="-mx-1.5 -my-1 cursor-pointer rounded-md px-1.5 py-1 font-semibold text-shell-accent outline-offset-2 transition-opacity duration-150 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-shell-accent motion-safe:active:opacity-50"
             >
               Edit
             </Button>
@@ -46,23 +61,23 @@ export function HabitsCard({ habitos, semana, proximaLeccion, onMarcar, onGuarda
       {editando ? (
         <HabitsEditor
           habitos={habitos}
-          onCancel={() => setEditando(false)}
+          onCancel={cerrarEditor}
           onSave={async (lista) => {
             await onGuardar(lista);
-            setEditando(false);
+            cerrarEditor();
           }}
         />
       ) : (
-        <ul className="flex flex-col gap-3.5">
+        <ul className="swap-in -mx-2 flex flex-col">
           {habitos.map((habito) => (
-            <li key={habito.id}>
+            <li key={habito.id} className="border-shell-hairline [&+&]:border-t">
               <HabitRow habito={habito} proximaLeccion={proximaLeccion} onMarcar={onMarcar} />
             </li>
           ))}
         </ul>
       )}
 
-      <WeekStrip semana={semana} />
+      <WeekStrip semana={semana} hoyListo={hechos === habitos.length} />
     </section>
   );
 }
@@ -88,9 +103,9 @@ function HabitRow({
   return (
     <label
       className={cn(
-        "flex items-center gap-3.5 rounded-2xl border-2 border-shell-ink px-4 py-3.5",
-        habito.hecho ? "bg-shell-ink" : "bg-shell-bg shadow-[0_4px_0_#166088]",
-        habito.tipo === "manual" && "cursor-pointer"
+        "-mx-px flex items-center gap-3.5 rounded-2xl px-2 py-3 select-none",
+        habito.tipo === "manual" &&
+          "cursor-pointer transition-[background-color,scale,translate] duration-150 ease-out hover:bg-shell-bg/60 active:bg-shell-bg motion-safe:active:scale-[0.985] motion-safe:active:duration-75"
       )}
     >
       <Checkbox
@@ -100,26 +115,27 @@ function HabitRow({
         aria-describedby={`habit-${habito.id}-detail`}
         onCheckedChange={(checked) => onMarcar(habito.id, checked === true)}
         className={cn(
-          "grid size-7.5 shrink-0 place-items-center rounded-full border-[3px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-shell-accent",
-          habito.hecho ? "border-shell-bg bg-shell-bg" : "border-shell-ink"
+          "grid size-7 shrink-0 place-items-center rounded-full border-2 outline-offset-2 transition-[background-color,border-color] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-shell-accent",
+          habito.hecho ? "border-shell-accent bg-shell-accent" : "border-shell-muted/45",
+          habito.tipo === "lecciones" && !habito.hecho && "border-dashed"
         )}
       >
-        <CheckboxIndicator>
-          <CheckIcon aria-hidden="true" className="size-4 text-shell-ink" strokeWidth={3} />
+        <CheckboxIndicator className="grid place-items-center transition-[opacity,scale,translate] duration-300 ease-spring-bounce data-starting-style:opacity-0 motion-safe:data-starting-style:scale-50 data-ending-style:opacity-0 data-ending-style:duration-100 data-ending-style:ease-out">
+          <CheckIcon aria-hidden="true" className="size-4 text-white" strokeWidth={3} />
         </CheckboxIndicator>
       </Checkbox>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span
           className={cn(
-            "font-display text-[17px] leading-5.5 font-semibold",
-            habito.hecho ? "text-shell-bg line-through" : "text-shell-ink"
+            "text-[17px] leading-5.5 font-medium transition-colors duration-200",
+            habito.hecho ? "text-shell-muted" : "text-shell-ink"
           )}
         >
           {habito.titulo}
         </span>
         <span
           id={`habit-${habito.id}-detail`}
-          className={cn("font-body text-[13px] leading-4.5", habito.hecho ? "text-shell-surface" : "text-shell-muted")}
+          className="text-[13px] leading-4.5 text-shell-muted"
         >
           {detalle}
         </span>
@@ -159,10 +175,10 @@ function HabitsEditor({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="swap-in flex flex-col gap-3">
       <ul className="flex flex-col gap-3">
         {borrador.map((h, i) => (
-          <li key={h.clave} className="flex items-start gap-2 rounded-2xl border-2 border-shell-ink bg-shell-bg p-3">
+          <li key={h.clave} className="flex items-start gap-2 rounded-2xl bg-shell-bg/70 p-3 ring-1 ring-shell-hairline">
             <div className="flex min-w-0 grow flex-col gap-2">
               <Field>
                 <FieldLabel className="sr-only">Habit {i + 1} name</FieldLabel>
@@ -171,6 +187,8 @@ function HabitsEditor({
                   maxLength={60}
                   required
                   placeholder="Habit name"
+                  // First field on open, and each newly added habit (new rows have no id yet)
+                  autoFocus={i === 0 || !h.id}
                   onValueChange={(titulo) => cambiar(h.clave, { titulo })}
                   className={inputClass}
                 />
@@ -186,14 +204,14 @@ function HabitsEditor({
                 />
               </Field>
               {h.tipo === "lecciones" && (
-                <p className="font-body text-xs text-shell-muted">Checks itself when you finish a lesson.</p>
+                <p className="text-xs text-shell-muted">Checks itself when you finish a lesson.</p>
               )}
             </div>
             <Button
               aria-label={`Remove habit ${i + 1}`}
               disabled={borrador.length === 1}
               onClick={() => setBorrador((lista) => lista.filter((x) => x.clave !== h.clave))}
-              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-shell-ink hover:bg-shell-surface data-disabled:cursor-not-allowed data-disabled:opacity-40"
+              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-shell-muted transition-[background-color,color,scale,translate] duration-150 ease-out hover:bg-shell-surface/60 hover:text-shell-error motion-safe:active:scale-[0.94] data-disabled:cursor-not-allowed data-disabled:opacity-40 data-disabled:hover:bg-transparent data-disabled:hover:text-shell-muted"
             >
               <Trash2Icon aria-hidden="true" className="size-4" />
             </Button>
@@ -209,7 +227,7 @@ function HabitsEditor({
               { clave: crypto.randomUUID(), titulo: "", detalle: "", tipo: "manual", meta: 0 },
             ])
           }
-          className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-shell-ink py-3 font-display font-semibold text-shell-ink hover:bg-shell-bg"
+          className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl py-3 font-semibold text-shell-accent ring-1 ring-shell-hairline transition-[background-color,scale,translate] duration-150 ease-out hover:bg-shell-bg/70 motion-safe:active:scale-[0.98]"
         >
           <PlusIcon aria-hidden="true" className="size-4" />
           Add habit
@@ -217,7 +235,7 @@ function HabitsEditor({
       )}
 
       {error && (
-        <p role="alert" className="font-body text-sm text-red-800">
+        <p role="alert" className="text-sm text-shell-error">
           {error}
         </p>
       )}
@@ -225,13 +243,13 @@ function HabitsEditor({
       <div className="flex justify-end gap-2">
         <Button
           onClick={onCancel}
-          className="cursor-pointer rounded-full px-4 py-2 font-display font-semibold text-shell-ink hover:bg-shell-bg"
+          className="cursor-pointer rounded-full px-4 py-2 font-semibold text-shell-ink transition-[background-color,scale,translate] duration-150 ease-out hover:bg-shell-bg motion-safe:active:scale-[0.97]"
         >
           Cancel
         </Button>
         <Button
           onClick={guardar}
-          className="cursor-pointer rounded-full bg-shell-ink px-5 py-2 font-display font-semibold text-shell-bg data-pending:opacity-70"
+          className="cursor-pointer rounded-full bg-shell-ink px-5 py-2 font-semibold text-white shadow-card transition-[scale,translate,opacity] duration-150 ease-out motion-safe:active:scale-[0.97] data-pending:opacity-70 data-pending:active:scale-100"
         >
           Save habits
         </Button>
@@ -241,7 +259,7 @@ function HabitsEditor({
 }
 
 const inputClass =
-  "w-full rounded-lg border-2 border-shell-surface bg-white/60 px-3 py-1.5 font-display font-semibold text-shell-ink outline-none focus:border-shell-accent";
+  "w-full rounded-lg bg-white px-3 py-1.5 font-medium text-shell-ink ring-1 ring-shell-hairline outline-none transition-shadow duration-150 focus:ring-2 focus:ring-shell-accent";
 
 export function mensajeDeError(e: unknown) {
   const data = (e as { data?: { error?: string } })?.data;

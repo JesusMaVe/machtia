@@ -12,6 +12,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme="light"
       className="toaster group"
+      toastOptions={{ className: "font-body !shadow-raised backdrop-blur-xl" }}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,
@@ -21,10 +22,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          // Shell palette: a light material card that matches the app
+          "--normal-bg": "rgb(255 255 255 / 0.9)",
+          "--normal-text": "var(--color-shell-ink)",
+          "--normal-border": "var(--color-shell-hairline)",
+          "--error-bg": "rgb(255 255 255 / 0.9)",
+          "--error-text": "var(--color-shell-error)",
+          "--error-border": "rgb(180 53 43 / 0.2)",
+          "--border-radius": "16px",
         } as React.CSSProperties
       }
       {...props}

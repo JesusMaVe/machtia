@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useAuth } from "@/features/auth";
 import { leccionesApi, type Leccion } from "@/features/lecciones";
-import { habitosApi, TodayPage } from "@/features/habitos";
-import { LoadingButton } from "@/shared/components/atoms";
+import { habitosApi, TodayPage, TodaySkeleton } from "@/features/habitos";
 
 export const Route = createFileRoute("/_app/aprende")({
   head: () => ({
@@ -16,13 +15,7 @@ export const Route = createFileRoute("/_app/aprende")({
     const proximaLeccion = lecciones.find((l) => !l.completada && !l.bloqueada) ?? null;
     return { hoy, proximaLeccion };
   },
-  pendingComponent: () => (
-    <div className="flex min-h-screen items-center justify-center">
-      <LoadingButton isLoading={true} disabled>
-        Loading...
-      </LoadingButton>
-    </div>
-  ),
+  pendingComponent: TodaySkeleton,
   component: TodayRoute,
 });
 

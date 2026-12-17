@@ -21,9 +21,9 @@ interface FieldProps {
 }
 
 const box =
-  "h-14 w-full rounded-2xl border-[3px] border-shell-muted bg-shell-bg px-4.5 text-base text-shell-ink outline-none transition-colors";
-const boxFocus = "focus:border-shell-ink focus:bg-white";
-const boxInvalid = "border-shell-error";
+  "h-13 w-full rounded-2xl bg-white px-4 text-[17px] text-shell-ink shadow-[0_1px_2px_rgb(22_96_136/0.06)] ring-1 ring-shell-hairline outline-none transition-shadow duration-150 placeholder:text-shell-muted/60";
+const boxFocus = "focus:ring-2 focus:ring-shell-accent";
+const boxInvalid = "ring-shell-error/60 focus:ring-shell-error";
 
 export function TextField({
   label,
@@ -70,7 +70,7 @@ export function PasswordField({
         onValueChange={(v) => onChange(v)}
         className={cn(
           box,
-          "flex items-center gap-2 pr-2 focus-within:border-shell-ink focus-within:bg-white",
+          "flex items-center gap-2 pr-1.5 focus-within:ring-2 focus-within:ring-shell-accent",
           error && boxInvalid
         )}
       >
@@ -80,10 +80,10 @@ export function PasswordField({
         />
         <PasswordInputToggle
           aria-label={`Show ${label.toLowerCase()}`}
-          className="group flex h-auto w-auto shrink-0 items-center gap-1.5 rounded-full px-3 py-2 font-display text-sm font-semibold text-shell-ink outline-offset-2 hover:bg-shell-surface focus-visible:outline-2 focus-visible:outline-shell-ink"
+          className="group flex h-auto w-auto shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-medium text-shell-muted outline-offset-2 transition-[background-color,color] duration-150 hover:bg-shell-bg hover:text-shell-ink focus-visible:outline-2 focus-visible:outline-shell-accent"
         >
-          <EyeIcon aria-hidden="true" className="size-5 group-data-[visible]:hidden" />
-          <EyeOffIcon aria-hidden="true" className="hidden size-5 group-data-[visible]:block" />
+          <EyeIcon aria-hidden="true" className="size-4.5 group-data-[visible]:hidden" />
+          <EyeOffIcon aria-hidden="true" className="hidden size-4.5 group-data-[visible]:block" />
           <span className="group-data-[visible]:hidden">Show</span>
           <span className="hidden group-data-[visible]:inline">Hide</span>
         </PasswordInputToggle>
@@ -95,13 +95,16 @@ export function PasswordField({
 }
 
 function Label({ children }: { children: ReactNode }) {
-  return <FieldLabel className="font-display text-base leading-5 font-semibold text-shell-ink">{children}</FieldLabel>;
+  return <FieldLabel className="text-[15px] leading-5 font-medium text-shell-ink">{children}</FieldLabel>;
 }
 
 function ErrorText({ error }: { error?: string }) {
   if (!error) return null;
   return (
-    <FieldError match className="flex items-center gap-1.5 text-[13px] leading-4.5 font-medium text-shell-error">
+    <FieldError
+      match
+      className="flex items-center gap-1.5 text-[13px] leading-4.5 font-medium text-shell-error transition-[opacity,scale,translate] duration-200 ease-out starting:opacity-0 motion-safe:starting:-translate-y-0.5"
+    >
       <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
       {error}
     </FieldError>

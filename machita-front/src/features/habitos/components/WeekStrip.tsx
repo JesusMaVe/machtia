@@ -2,31 +2,43 @@ import type { DiaSemana } from "../types";
 import { etiquetaDia } from "../dias";
 import { cn } from "@/lib/utils";
 
-export function WeekStrip({ semana }: { semana: DiaSemana[] }) {
+export function WeekStrip({ semana, hoyListo }: { semana: DiaSemana[]; hoyListo: boolean }) {
   return (
-    <ol aria-label="Last 7 days" className="flex justify-between pt-1.5">
+    <ol aria-label="Last 7 days" className="flex justify-between border-t border-shell-hairline pt-4">
       {semana.map((dia) => {
         const { inicial, descripcion } = etiquetaDia(dia);
+        const listo = dia.estado === "hoy" && hoyListo;
         return (
-          <li key={dia.fecha} className="flex flex-col items-center gap-1.5" aria-label={descripcion}>
+          <li key={dia.fecha} className="flex flex-col items-center gap-1.5" aria-label={listo ? `${descripcion}, all habits done` : descripcion}>
             <span
               aria-hidden="true"
               data-estado={dia.estado}
               className={cn(
-                "grid size-8.5 place-items-center rounded-full",
-                dia.estado === "hecho" && "bg-shell-ink",
-                dia.estado === "perdido" && "border-2 border-shell-muted/50",
-                dia.estado === "congelado" && "border-2 border-dashed border-shell-accent text-shell-accent",
-                dia.estado === "hoy" && "border-[3px] border-shell-ink bg-shell-bg ring-2 ring-shell-accent"
+                "grid size-8 place-items-center rounded-full",
+                dia.estado === "hecho" && "bg-shell-accent",
+                dia.estado === "perdido" && "bg-shell-surface/60",
+                dia.estado === "congelado" && "bg-shell-bg text-shell-accent ring-1 ring-shell-accent/40",
+                dia.estado === "hoy" && "relative ring-2 ring-shell-accent ring-offset-2 ring-offset-white"
               )}
             >
               {dia.estado === "congelado" && <SnowflakeIcon className="size-4" />}
+              {/* Today's dot fills once every habit is checked: the day's one small reward */}
+              {dia.estado === "hoy" && (
+                <span
+                  className={cn(
+                    "absolute inset-0 rounded-full bg-shell-accent transition-[opacity,scale,translate]",
+                    listo
+                      ? "scale-100 opacity-100 duration-500 ease-spring-bounce"
+                      : "opacity-0 duration-200 ease-out motion-safe:scale-50"
+                  )}
+                />
+              )}
             </span>
             <span
               aria-hidden="true"
               className={cn(
-                "font-display text-[13px] leading-4 font-semibold",
-                dia.estado === "hoy" ? "text-shell-ink" : "text-shell-muted"
+                "text-xs leading-4 font-medium",
+                dia.estado === "hoy" ? "font-semibold text-shell-ink" : "text-shell-muted"
               )}
             >
               {inicial}

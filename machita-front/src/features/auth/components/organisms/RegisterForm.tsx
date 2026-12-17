@@ -113,7 +113,7 @@ function PasswordHint({ password }: { password: string }) {
     <span className="flex items-center gap-2.5">
       <span aria-hidden="true" className="flex w-30 gap-1">
         {[0, 1, 2].map((i) => (
-          <span key={i} className={cn("h-1.5 grow rounded-full", i < filled ? "bg-shell-ink" : "bg-shell-surface")} />
+          <span key={i} className={cn("h-1 grow rounded-full transition-colors duration-300 ease-out", i < filled ? "bg-shell-accent" : "bg-shell-surface")} />
         ))}
       </span>
       {longEnough

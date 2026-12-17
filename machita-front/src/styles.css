@@ -55,8 +55,93 @@ body {
   --color-shell-accent: #4a6fa5;
   --color-shell-ink: #166088;
   --color-shell-error: #b4352b;
-  --font-display: "Fredoka", system-ui, sans-serif;
-  --font-body: "DM Sans", system-ui, sans-serif;
+  /* Hairlines and fills derived from ink so the palette stays at 5 blues */
+  --color-shell-hairline: rgb(22 96 136 / 0.12);
+  --color-shell-fill: rgb(255 255 255 / 0.72);
+
+  /* System type: SF Pro on Apple devices, with its optical sizes and tracking tables */
+  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Fredoka survives only in the wordmark */
+  --font-brand: "Fredoka", system-ui, sans-serif;
+
+  /* Layered depth: a tight contact shadow plus a soft ambient one, both tinted with ink */
+  --shadow-card: 0 1px 2px rgb(22 96 136 / 0.06), 0 8px 24px -8px rgb(22 96 136 / 0.14);
+  --shadow-raised: 0 1px 2px rgb(22 96 136 / 0.08), 0 12px 32px -10px rgb(22 96 136 / 0.24);
+  --shadow-float: 0 2px 6px rgb(22 96 136 / 0.08), 0 24px 56px -16px rgb(22 96 136 / 0.32);
+
+  /* Motion: strong ease-out for responses, ease-in-out for on-screen moves,
+     and a critically damped spring (bounce 0, ~0.4s) as a CSS linear() curve */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: linear(0, 0.1 4.5%, 0.43 13%, 0.69 22%, 0.86 32%, 0.95 44%, 0.99 60%, 1);
+  /* Slight overshoot, only for the once-a-day completion moment */
+  --ease-spring-bounce: linear(0, 0.2 6%, 0.68 17%, 1.04 30%, 1.08 38%, 1.03 52%, 0.99 66%, 1);
+}
+
+/* Tracking is size-specific: tight on display sizes, neutral on body */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2 {
+    letter-spacing: -0.022em;
+  }
+}
+
+/* Content swaps (headline, editor <-> list): blur bridges old and new into one change */
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+.swap-in {
+  animation: swap-in 220ms var(--ease-out) both;
+}
+
+@keyframes terrarium-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shell-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+/* Login <-> register: the form crossfades; the brand panel holds still */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
+
+/* Skeleton: a slow breathe, not a shimmer sweep */
+@keyframes skeleton-breathe {
+  50% {
+    opacity: 0.6;
+  }
+}
+.skeleton {
+  animation: skeleton-breathe 1.6s ease-in-out infinite;
+}
+
+/* Reduced motion: loops stop; components gate movement with Tailwind's motion-safe: variant */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @theme inline {
@@ -167,12 +252,4 @@ body {
     box-shadow: var(--shadow-jade-glow);
   }
 
-  /* Active state feedback for touch */
-  .active\:scale-95:active {
-    transform: scale(0.95);
-  }
-
-  .active\:scale-98:active {
-    transform: scale(0.98);
-  }
 }

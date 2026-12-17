@@ -12,8 +12,8 @@ interface AuthPageLayoutProps {
 
 export function AuthPageLayout({ pitch, title, subtitle, children }: AuthPageLayoutProps) {
   return (
-    <div className="font-body flex min-h-screen flex-col gap-6 bg-shell-bg p-4 sm:p-6 lg:flex-row">
-      <section className="relative flex min-h-56 flex-col justify-between overflow-clip rounded-[28px] bg-shell-ink p-6 sm:p-10 lg:min-h-0 lg:flex-[1.1]">
+    <div className="font-body flex min-h-screen flex-col gap-6 bg-shell-bg p-3 sm:p-4 lg:flex-row">
+      <section className="relative flex min-h-56 flex-col justify-between overflow-clip rounded-[32px] bg-shell-ink bg-[radial-gradient(120%_80%_at_0%_0%,rgb(74_111_165/0.55),transparent_60%)] p-6 shadow-float sm:p-10 lg:min-h-0 lg:flex-[1.1]">
         <Logo tone="light" />
 
         <img
@@ -23,18 +23,23 @@ export function AuthPageLayout({ pitch, title, subtitle, children }: AuthPageLay
         />
 
         <div className="relative z-10 mt-6 flex max-w-130 flex-col gap-5">
-          <p className="font-display text-3xl font-bold tracking-[-0.02em] text-shell-bg sm:text-[52px] sm:leading-[58px]">
+          <p className="text-3xl leading-[1.1] font-bold tracking-[-0.025em] text-balance text-white sm:text-5xl sm:leading-[1.05]">
             {pitch}
           </p>
-          <ol aria-label="Shells you can earn" className="hidden flex-wrap items-center gap-2 sm:flex">
+          <ol aria-label="Shells you can earn" className="hidden flex-wrap items-center gap-1.5 sm:flex">
             {SHELLS.map((shell, i) => (
-              <li key={shell} className="flex items-center gap-2">
-                {i > 0 && <span aria-hidden="true" className="text-sm text-shell-surface">→</span>}
+              <li
+                key={shell}
+                // One-time entrance; uneven gaps read as organic rather than mechanical
+                style={{ animationDelay: `${[0, 60, 110, 150, 185][i]}ms` }}
+                className="flex items-center gap-1.5 motion-safe:animate-[shell-in_400ms_var(--ease-out)_both]"
+              >
+                {i > 0 && <span aria-hidden="true" className="text-xs text-shell-surface/60">›</span>}
                 <span
                   className={
                     i === 0
-                      ? "rounded-full bg-shell-bg px-3 py-1.5 font-display text-sm font-semibold text-shell-ink"
-                      : "rounded-full border-2 border-shell-surface px-3 py-1 font-display text-sm font-semibold text-shell-surface"
+                      ? "rounded-full bg-white px-3 py-1 text-[13px] font-semibold text-shell-ink"
+                      : "rounded-full bg-white/10 px-3 py-1 text-[13px] font-medium text-shell-surface ring-1 ring-white/15 backdrop-blur-md"
                   }
                 >
                   {shell}
@@ -42,16 +47,16 @@ export function AuthPageLayout({ pitch, title, subtitle, children }: AuthPageLay
               </li>
             ))}
           </ol>
-          <p className="hidden max-w-100 text-[15px] leading-5.25 text-shell-surface sm:block">
+          <p className="hidden max-w-100 text-[15px] leading-5.25 text-shell-surface/90 sm:block">
             Keep your streak and your snail earns a new shell. Miss a day? A streak freeze has your back.
           </p>
         </div>
       </section>
 
-      <main className="flex flex-col justify-center px-2 py-6 sm:px-10 lg:w-130 lg:shrink-0 lg:px-14">
+      <main className="flex flex-col justify-center px-3 py-6 sm:px-10 lg:w-130 lg:shrink-0 lg:px-14">
         <div className="mb-7 flex flex-col gap-2">
-          <h1 className="font-display text-[40px] leading-[46px] font-bold tracking-[-0.02em] text-shell-ink">{title}</h1>
-          <p className="text-base leading-5.5 text-shell-muted">{subtitle}</p>
+          <h1 className="text-[34px] leading-10 font-bold tracking-[-0.025em] text-shell-ink">{title}</h1>
+          <p className="text-[17px] leading-6 text-shell-muted">{subtitle}</p>
         </div>
         {children}
       </main>

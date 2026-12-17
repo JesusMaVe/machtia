@@ -36,7 +36,7 @@ export function Logo({
       </svg>
       <span
         className={cn(
-          "font-display text-[28px] leading-8 font-bold tracking-[-0.01em]",
+          "font-brand text-[28px] leading-8 font-bold tracking-[-0.01em]",
           light ? "text-shell-bg" : "text-shell-ink"
         )}
       >
