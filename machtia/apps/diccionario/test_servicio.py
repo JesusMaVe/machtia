@@ -163,5 +163,37 @@ class VistaTests(unittest.TestCase):
         self.assertEqual(r.data["message"], "El diccionario no está disponible, intenta de nuevo")
 
 
+
+@mock.patch("apps.diccionario.management.commands.calentar_diccionario.buscar")
+class CalentarTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import os
+
+        import django
+
+        os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+        django.setup()
+
+    def test_sigue_aunque_fallen_algunas(self, buscar_mock):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        def falso_buscar(palabra):
+            if palabra == "latte":
+                raise ServicioNoDisponible()
+            return {"palabra": "coffee"} if palabra == "coffee" else None
+
+        buscar_mock.side_effect = falso_buscar
+        out = StringIO()
+        call_command("calentar_diccionario", "Coffee", "qwzx", "a b", "latte", stdout=out)
+        self.assertEqual(
+            out.getvalue().splitlines(),
+            ["ok coffee", "no encontrada qwzx", "inválida a b", "sin servicio latte"],
+        )
+        self.assertEqual(buscar_mock.call_count, 3)
+
+
 if __name__ == "__main__":
     unittest.main()
