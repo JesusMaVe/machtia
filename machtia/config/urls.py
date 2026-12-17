@@ -24,4 +24,5 @@ urlpatterns = [
     path('api/niveles/', include('apps.niveles.urls')),
     path('api/lecciones/', include('apps.lecciones.urls')),
     path('api/progreso/', include('apps.progreso.urls')),
+    path('api/diccionario/', include('apps.diccionario.urls')),
 ]

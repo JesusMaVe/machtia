@@ -120,5 +120,48 @@ class BuscarTest(unittest.TestCase):
         self.assertIsNone(buscar("coffee", AHORA))
 
 
+
+@mock.patch("apps.diccionario.views.buscar")
+class VistaTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import os
+
+        import django
+
+        os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+        django.setup()
+
+    def responder(self, palabra):
+        from apps.diccionario.views import _respuesta_palabra
+
+        return _respuesta_palabra(palabra)
+
+    def test_200_con_palabra_limpia(self, buscar_mock):
+        buscar_mock.return_value = {"palabra": "coffee"}
+        r = self.responder("  Coffee ")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data, {"palabra": "coffee"})
+        buscar_mock.assert_called_once_with("coffee")
+
+    def test_400_sin_llamar_afuera(self, buscar_mock):
+        r = self.responder("../admin")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["message"], "Solo se pueden buscar palabras sueltas en inglés")
+        buscar_mock.assert_not_called()
+
+    def test_404(self, buscar_mock):
+        buscar_mock.return_value = None
+        r = self.responder("qwzx")
+        self.assertEqual(r.status_code, 404)
+        self.assertEqual(r.data, {"status": "error", "message": "Esa palabra no está en el diccionario"})
+
+    def test_503(self, buscar_mock):
+        buscar_mock.side_effect = ServicioNoDisponible()
+        r = self.responder("coffee")
+        self.assertEqual(r.status_code, 503)
+        self.assertEqual(r.data["message"], "El diccionario no está disponible, intenta de nuevo")
+
+
 if __name__ == "__main__":
     unittest.main()
